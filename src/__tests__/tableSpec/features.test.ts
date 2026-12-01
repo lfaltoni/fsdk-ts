@@ -52,6 +52,17 @@ describe('features.json', () => {
     expect(reads.map((s: any) => s.state)).toEqual(['empty', 'no_match']);
   });
 
+  it('1.1.0: switch.sort reads the order after each of its three clicks (first_dir, the other way, page order)', () => {
+    const steps = byId.get('switch.sort').steps.map((s: any) => s.do);
+    expect(steps).toEqual(['load', 'click', 'read', 'click', 'read', 'click', 'read']);
+  });
+
+  it('1.1.0: exposure.view-replay saves a non-empty view as A and reads the visible rows as B', () => {
+    const steps = byId.get('exposure.view-replay').steps;
+    expect(steps[0].url).toBe('?' + readJson('fixtures/two-tenant.json').view_replay.query);
+    expect(steps.at(-1)).toMatchObject({ do: 'read', what: 'row_ids', scope: 'visible' });
+  });
+
   it('1.1.0: sentinel words and over-cap rows name their mutants', () => {
     expect(byId.get('behaviour.sentinel-words').must_fail.name).toBe('mutant:english-in-script');
     expect(byId.get('behaviour.over-cap').must_fail.name).toBe('mutant:over-cap-truncates');

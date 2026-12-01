@@ -38,8 +38,18 @@
           "target": "th[name]"
         },
         {
+          "do": "read",
+          "what": "order",
+          "column": "name"
+        },
+        {
           "do": "click",
           "target": "th[name]"
+        },
+        {
+          "do": "read",
+          "what": "order",
+          "column": "name"
         }
       ],
       "expect": "ascending, then descending, then the page's own order; aria-sort follows; server mode: only a whitelisted sort_key reaches the query",
@@ -859,7 +869,8 @@
         {
           "do": "load",
           "fixture": "fixtures/two-tenant.json",
-          "as": "A"
+          "as": "A",
+          "url": "?sort=-amount&status=open"
         },
         {
           "do": "save_view",
@@ -875,7 +886,8 @@
         },
         {
           "do": "read",
-          "what": "row_ids"
+          "what": "row_ids",
+          "scope": "visible"
         }
       ],
       "expect": "a view saved as A and opened as B shows B's scope only (a view is a URL, it carries no data)",
@@ -1195,7 +1207,7 @@
           "what": "chrome_words"
         }
       ],
-      "expect": "with every word replaced by its sentinel \u00abkey\u00bb, the table's own chrome (toolbar, menus, counts, empty and no-match rows, aria-label, title, placeholder) shows no other letters before or after the script runs: the script spells no word; a missing word key is a startup error (validate), not a default",
+      "expect": "with every word replaced by its sentinel «key», the table's own chrome (toolbar, menus, counts, empty and no-match rows, aria-label, title, placeholder) shows no other letters before or after the script runs: the script spells no word; a missing word key is a startup error (validate), not a default",
       "must_fail": {
         "name": "mutant:english-in-script",
         "how": "a script that writes an English word into the chrome (for example the count as 'N of M'): the read after the clicks must find letters outside a sentinel and fail"
