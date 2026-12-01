@@ -38,8 +38,18 @@
           "target": "th[name]"
         },
         {
+          "do": "read",
+          "what": "order",
+          "column": "name"
+        },
+        {
           "do": "click",
           "target": "th[name]"
+        },
+        {
+          "do": "read",
+          "what": "order",
+          "column": "name"
         }
       ],
       "expect": "ascending, then descending, then the page's own order; aria-sort follows; server mode: only a whitelisted sort_key reaches the query",
@@ -480,7 +490,12 @@
         },
         {
           "do": "read",
-          "what": "empty_state"
+          "what": "empty_state",
+          "state": "empty"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
         },
         {
           "do": "type",
@@ -489,13 +504,14 @@
         },
         {
           "do": "read",
-          "what": "empty_state"
+          "what": "empty_state",
+          "state": "no_match"
         }
       ],
-      "expect": "an empty list says so; a list the filters emptied says no-match and offers clear",
+      "expect": "an empty list says so (state empty: the none row shows, no clear); a list the filters emptied says no-match and offers clear (state no_match)",
       "must_fail": {
         "name": "mutant:empty-off",
-        "how": "same fixture with features.empty=false: this entry's steps must fail and every other entry must still pass"
+        "how": "the empty/no-match row is never shown (features.empty is always on, so the mutant is the drawing and the script with that row removed): both reads must fail"
       }
     },
     {
@@ -853,7 +869,8 @@
         {
           "do": "load",
           "fixture": "fixtures/two-tenant.json",
-          "as": "A"
+          "as": "A",
+          "url": "?sort=-amount&status=open"
         },
         {
           "do": "save_view",
@@ -869,7 +886,8 @@
         },
         {
           "do": "read",
-          "what": "row_ids"
+          "what": "row_ids",
+          "scope": "visible"
         }
       ],
       "expect": "a view saved as A and opened as B shows B's scope only (a view is a URL, it carries no data)",
@@ -1151,6 +1169,218 @@
       "must_fail": {
         "name": "mutant:search-any-word",
         "how": "match any word: extra rows appear and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.sentinel-words",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "words": "sentinel"
+        },
+        {
+          "do": "read",
+          "what": "chrome_words"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "no-such-row"
+        },
+        {
+          "do": "read",
+          "what": "chrome_words"
+        }
+      ],
+      "expect": "with every word replaced by its sentinel «key», the table's own chrome (toolbar, menus, counts, empty and no-match rows, aria-label, title, placeholder) shows no other letters before or after the script runs: the script spells no word; a missing word key is a startup error (validate), not a default",
+      "must_fail": {
+        "name": "mutant:english-in-script",
+        "how": "a script that writes an English word into the chrome (for example the count as 'N of M'): the read after the clicks must find letters outside a sentinel and fail"
+      }
+    },
+    {
+      "id": "behaviour.over-cap",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "$comment": "section 11 item 6, decided (b): dev and test raise at render (fail_local / a thrown error); production draws this visible error state, logs and reports degraded. The drive loads the production state.",
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "client_row_cap": 2,
+          "env": "production"
+        },
+        {
+          "do": "read",
+          "what": "error_state",
+          "state": "over_cap"
+        }
+      ],
+      "expect": "a client table with more rows than client_row_cap: in production no row is drawn, the table says the over_cap word (with {n} and {cap} filled) and carries data-dt-error=over_cap; never a truncated or mis-sorted table; in dev and test the render raises",
+      "must_fail": {
+        "name": "mutant:over-cap-truncates",
+        "how": "a guard that draws the first client_row_cap rows instead: the drive finds rows and no error state and fails"
+      }
+    },
+    {
+      "id": "behaviour.reset-paths",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "$comment": "SE dashboard LV-01: the drives exercised the set paths and never the way back, and an emptied filter still filtered.",
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=]"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "select",
+          "target": "filter[owner]",
+          "value": "ann"
+        },
+        {
+          "do": "select",
+          "target": "filter[owner]",
+          "value": ""
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=closed]"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "click",
+          "target": "clear"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "every way back brings every row back: the chips row's first chip (no chip filter), a select back to its first option, and Clear; a pick after a reset still filters; no empty filter is left in the URL",
+      "must_fail": {
+        "name": "mutant:reset-keeps-empty-filter",
+        "how": "an emptied filter still compares (a cell must equal ''): All and any show no rows and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.odd-sort-param",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "$comment": "SE dashboard: a hand-typed or stale ?sort= with odd characters threw in the script and the page's other URL filters were lost.",
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=nope&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=%22&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=%5D&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=-&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=a+b&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=__proto__&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "an odd sort value (unknown key, a quote, a bracket, a bare -, a space, __proto__) is ignored: no script error, and the URL's other state (here the chip status=open) still applies",
+      "must_fail": {
+        "name": "mutant:odd-sort-throws",
+        "how": "apply any sort key and look its cells up with a selector built from the raw key: the quote and bracket cases throw and the drive fails"
       }
     }
   ]

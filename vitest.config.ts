@@ -7,6 +7,7 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: false,
     setupFiles: ['src/__tests__/setup.ts'],
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    // conformance/*.test.mjs: the Node conformance runner's own unit tests (TABLE-PLAN §4: widened only because it lives outside src/)
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'conformance/**/*.test.mjs'],
   },
 });
