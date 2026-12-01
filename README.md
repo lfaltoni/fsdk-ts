@@ -8,6 +8,10 @@ Reusable frontend library for Foundation-SDK applications, providing authenticat
 npm install fsdk-ts
 ```
 
+## Git hooks
+
+A tracked pre-push hook (`.githooks/pre-push`) runs `npm run test:ci` (`vitest run --maxWorkers=2`) and blocks the push on failure. `npm ci`/`npm install` enables it via the `prepare` script (`git config core.hooksPath .githooks`); or run `sh scripts/setup-hooks.sh`.
+
 ## Usage
 
 ### Authentication

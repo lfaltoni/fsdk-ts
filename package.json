@@ -43,7 +43,9 @@
     "build:esm": "tsc --build tsconfig.json",
     "dev": "tsc --watch",
     "clean": "rm -rf dist",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:ci": "vitest run --maxWorkers=2",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "keywords": [
     "react",
