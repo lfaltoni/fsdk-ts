@@ -80,6 +80,17 @@
       "expect": {
         "ok": false
       }
+    },
+    {
+      "id": "trailing-newline",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "num\n"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: a class string with a trailing newline is not [a-z0-9 _-]"
     }
   ]
 }

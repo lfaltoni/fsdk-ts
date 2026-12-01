@@ -33,7 +33,7 @@ tables keep them untouched); every other query param is the table's own URL stat
 |---|---|
 | `GET /capabilities` | JSON `{impl, spec_version, spec_sha256, modes, pending: {entry id: reason naming a WP}, mutants: [names], mutant_na: {name: reason}, words: {the words it draws with}, script_paths: [local paths of its table script(s), for the innerHTML scan]}` |
 | `GET /table` | a page with the fixture's table. `h.fixture` (path under the spec folder), `h.rows=empty`, `h.words=sentinel` (every word `«key»`), `h.as=A\|B` (the subject; the harness scopes rows like the app would), `h.role=member` (drops `hidden_col.column`), `h.client_row_cap=N`, `h.env=production`, `h.two=<spec>` (a second table with prefix `b.`), `h.mutant=<name>` |
-| `GET /xss` | the `fixtures/xss-cells.json` page: `h.part=cells` (one row per cell, `data-dt-id` = the case id) or `h.part=bad_cls` (one column `c_<id>` per case, class set past validation) |
+| `GET /xss` | the `fixtures/xss-cells.json` page: `h.part=cells` (one row per cell, `data-dt-id` = the case id) or `h.part=bad_cls` (one column `c_<id>` per case, class set past validation), `h.part=attrs` (1.4.0: a `control` row with no attrs, then a row `a<i>` per `vectors/attr-name.json` case carrying `attrs: {<name>: 'v'}`, built past `view()`'s own check so the render-time guard is what is driven) |
 
 Rules the runner enforces (`lib.mjs`):
 - `spec_sha256` must equal the runner's `spec.lock` (else exit 2: the halves read different specs).
@@ -41,3 +41,10 @@ Rules the runner enforces (`lib.mjs`):
 - Every run entry's `must_fail` mutant is offered (or excused in `mutant_na` with a reason); a switch-off mutant must fail its entry
   and **pass** every run entry whose steps do not drive that switch; the global `no-script` mutant must fail every run entry that interacts.
 - `innerhtml-fixture` is the runner's own mutant (the scanner must report every must-fail fixture).
+
+## What a check reads (1.4.0)
+The drive asserts what the user sees, not the class or attribute a script sets (REVIEW H1: a stylesheet without `.is-hidden` left every
+"hidden" row on screen while a class check stayed green). A row is hidden when the browser lays out no box for it (computed `display`
+none on it or its group); a column is off when a cell's own computed `display` is none; the CSV is the downloaded file's bytes (BOM
+included), not a page string. Attributes stay the subject only where the attribute is the contract (a link's `href`, `aria-sort`,
+`aria-pressed`, `data-dt-error`, a refused `class`/`data-*` name). A new check that reads a class to infer visibility is a finding.

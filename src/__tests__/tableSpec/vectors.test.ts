@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkCell, readJson } from './helpers';
-import { compare, csvCell, likeEscape, resolveSort } from './refs';
+import { ATTR_DENY_NAMES, ATTR_DENY_PREFIXES, compare, csvCell, isSafeAttrName, likeEscape, resolveSort } from './refs';
 
 const cases = (name: string): any[] => readJson('vectors', `${name}.json`).cases;
 const ids = (name: string) => cases(name).map((c) => c.id);
@@ -11,6 +11,10 @@ describe('vectors checked against their reference', () => {
     for (const lead of ['=', '+', '-', '@'])
       expect(cases('csv-cell').some((c) => c.input.text.startsWith(lead) && c.expect.replace(/^"/, '').startsWith("'")), lead).toBe(true);
     expect(cases('csv-cell').some((c) => /^[\t\r]/.test(c.input.text) && c.expect.includes("'="))).toBe(true);
+  });
+  it('1.4.0 csv-cell: JavaScript whitespace only (U+FEFF trims, U+0085 and U+001F do not) and ASCII digits make a plain number', () => {
+    for (const n of ['bom-then-formula', 'nel-is-not-whitespace', 'unit-separator-is-not-whitespace', 'arabic-digit-not-a-number'])
+      expect(ids('csv-cell'), n).toContain(n);
   });
   it('csv-cell: a plain negative number is not a formula', () => {
     expect(cases('csv-cell').find((c) => c.input.text === '-5')?.expect).toBe('-5');
@@ -55,7 +59,20 @@ describe('vectors checked against their reference', () => {
       const pattern = new RegExp(readJson('column-spec.schema.json').$defs.column.properties.cls.pattern);
       expect(pattern.test(c.input.cls), `${c.id} (${JSON.stringify(c.input.cls)})`).toBe(c.expect.ok);
     }
-    for (const n of ['plain', 'num', 'quote', 'lt', 'handler', 'uppercase', 'empty']) expect(ids('cls-charset')).toContain(n);
+    for (const n of ['plain', 'num', 'quote', 'lt', 'handler', 'uppercase', 'empty', 'trailing-newline']) expect(ids('cls-charset')).toContain(n);
+  });
+
+  it('1.4.0 url-scheme and cls-charset: a trailing newline, U+FEFF and a no-break space are refused (Python $ and \\s used to differ)', () => {
+    for (const n of ['relative-trailing-newline', 'https-trailing-newline', 'mailto-trailing-newline', 'relative-bom', 'relative-nbsp'])
+      expect(ids('url-scheme'), n).toContain(n);
+  });
+
+  it('1.4.0 attr-name: the reference rule agrees with every case, and every denied family and name has a case', () => {
+    for (const c of cases('attr-name')) expect(isSafeAttrName(c.input.name), `${c.id} (${JSON.stringify(c.input.name)})`).toBe(c.expect.ok);
+    const refused = cases('attr-name').filter((c) => !c.expect.ok).map((c) => c.input.name as string);
+    for (const p of ATTR_DENY_PREFIXES) expect(refused.some((n) => n.startsWith(p)), `a refused case starts with ${p}`).toBe(true);
+    for (const n of ATTR_DENY_NAMES) expect(refused, `a refused case is ${n}`).toContain(n);
+    expect(refused.some((n) => n.endsWith('\n'))).toBe(true);
   });
 });
 
@@ -76,7 +93,9 @@ describe('vectors checked for content (no shipped implementation to run yet; WP5
   });
   it('url-state: stale sort ignored, foreign params kept, two tables with prefixes, page dropped on sort', () => {
     for (const n of ['parse-sort-desc', 'parse-stale-sort-ignored', 'parse-filter-and-chip', 'parse-prefixed-table', 'parse-all-params',
-      'write-keeps-foreign', 'write-keeps-repeated-foreign', 'write-replaces-own', 'write-other-table-untouched', 'write-sort-drops-page', 'write-defaults-omitted', 'parse-size-not-listed-ignored'])
+      'write-keeps-foreign', 'write-keeps-repeated-foreign', 'write-replaces-own', 'write-other-table-untouched', 'write-sort-drops-page', 'write-defaults-omitted', 'parse-size-not-listed-ignored',
+      'parse-page-superscript', 'parse-page-arabic-digit', 'parse-size-superscript', 'view-query-foreign-excluded', 'view-open-keeps-foreign',
+      'view-open-ignores-foreign-in-old-view', 'view-open-prefixed', 'view-open-empty-view'])
       expect(ids('url-state'), n).toContain(n);
   });
   it('url-state: only the table\'s own params are rewritten', () => {

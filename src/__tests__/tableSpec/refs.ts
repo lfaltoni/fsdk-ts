@@ -36,3 +36,10 @@ export function resolveSort(param: string | null | undefined, whitelist: string[
 export function likeEscape(term: string): string {
   return term.replace(/[\\%_]/g, (m) => '\\' + m);
 }
+
+/** NEW (1.4.0, vectors/attr-name.json): the row attribute names the table may draw as data-<name>. Mirrors foundation.ui.table_spec.is_safe_attr_name. */
+export const ATTR_DENY_PREFIXES = ['on', 'dt-', 'hx-', 'x-', 'v-', 'ng-', 'bs-', 'turbo-', 'sveltekit-'];
+export const ATTR_DENY_NAMES = ['href', 'src', 'srcdoc', 'style', 'action', 'formaction', 'i', 'id', 'k', 's', 'f', 'fs', 'flags', 'controller'];
+export function isSafeAttrName(name: string): boolean {
+  return /^[a-z0-9-]+$/.test(name) && !ATTR_DENY_PREFIXES.some((p) => name.startsWith(p)) && !ATTR_DENY_NAMES.includes(name);
+}

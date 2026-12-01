@@ -1,0 +1,18 @@
+{
+  "reason": "1.4.0: a column key with a trailing newline. Python's $ accepted it while the JS pattern did not; both halves must reject.",
+  "guard": "schema:/$defs/column/properties/key/pattern",
+  "error_contains": "/columns/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "a\n",
+        "label": "A"
+      }
+    ]
+  }
+}

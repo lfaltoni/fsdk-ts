@@ -74,12 +74,20 @@ async function openMenu(page, root) {
 }
 
 // Every data row of a table: id, page order, shown or not, and per cell its sort value, filter value(s), text, off.
-const ROWS = (root) => [...document.querySelectorAll(root + ' tr[data-dt-row]')].map((tr) => ({
-  id: tr.dataset.dtId || tr.dataset.i, i: Number(tr.dataset.i), hidden: tr.classList.contains('is-hidden'),
-  cells: Object.fromEntries([...tr.querySelectorAll('td[data-k]')].map((td) => [td.dataset.k, {
-    s: td.dataset.s ?? '', f: td.dataset.f, fs: td.dataset.fs ? td.dataset.fs.split('\n') : [],
-    text: td.textContent.replace(/\s+/g, ' ').trim(), off: td.classList.contains('dt-off') }])),
-}));
+// What the user sees, not which class the script set (1.4.0, REVIEW H1): a row is hidden when the browser draws no box for it
+// (computed display none on it or on its group, or no layout box at all); a cell is off when its own computed display is none.
+const ROWS = (root) => {
+  const gone = (el) => getComputedStyle(el).visibility === 'hidden' || el.getClientRects().length === 0;
+  return [...document.querySelectorAll(root + ' tr[data-dt-row]')].map((tr) => ({
+    id: tr.dataset.dtId || tr.dataset.i, i: Number(tr.dataset.i), hidden: gone(tr),
+    cells: Object.fromEntries([...tr.querySelectorAll('td[data-k]')].map((td) => [td.dataset.k, {
+      s: td.dataset.s ?? '', f: td.dataset.f, fs: td.dataset.fs ? td.dataset.fs.split('\n') : [],
+      text: td.textContent.replace(/\s+/g, ' ').trim(), off: getComputedStyle(td).display === 'none' }])),
+  }));
+};
+// A column the spec marks searchable:false is not read by the search whether it is shown or not (1.4.0).
+const unsearchable = (rows, colSpecOf) => rows.map((r) => ({ ...r, cells: Object.fromEntries(Object.entries(r.cells).map(([k, x]) =>
+  [k, colSpecOf(k).searchable === false ? { ...x, off: true } : x])) }));
 
 async function runEntry(browser, entry, ctx0) {
   const { base, spec, caps, mutant } = ctx0;
@@ -101,6 +109,7 @@ async function runEntry(browser, entry, ctx0) {
   };
   const cols = () => (c.fixture?.table?.columns || []);
   const colSpec = (k) => cols().find((x) => x.key === k) || {};
+  c.rows = async (root) => unsearchable(await page.evaluate(ROWS, root), colSpec);
   try {
     for (const [n, s] of entry.steps.entries()) {
       const tag = `${n + 1}:${s.do}`;
@@ -120,6 +129,29 @@ async function runEntry(browser, entry, ctx0) {
         c.fixture = spec.json(s.fixture);
         await goto({ path: '/xss', part: s.part || 'cells' });
         check(`${tag} xss page drawn`, await page.$('[data-dt]'));
+      } else if (s.do === 'swap') {
+        // what htmx does: the rows inside the table are replaced by fresh server rows, then htmx:afterSettle fires on the target
+        await page.evaluate((root) => {
+          const body = document.querySelector(root + ' tbody[data-dt-body]'), fresh = body.cloneNode(true);
+          fresh.classList.remove('is-hidden');
+          fresh.querySelectorAll('tr[data-dt-row]').forEach((r) => r.classList.remove('is-hidden'));
+          body.replaceWith(fresh);
+          fresh.dispatchEvent(new CustomEvent('htmx:afterSettle', { bubbles: true, detail: { target: fresh } }));
+        }, rootSel(''));
+        await sleep(100);
+      } else if (s.do === 'click_row') {
+        // a click inside a linked row, on a probe element that is marked data-dt-noclick or not: does the page leave?
+        await page.evaluate((root, marked) => {
+          const td = document.querySelector(root + ' tr[data-href] td[data-k="bookings"]'), sp = document.createElement('span');
+          sp.id = 'probe'; sp.textContent = 'probe';
+          if (marked) sp.setAttribute('data-dt-noclick', '');
+          td.appendChild(sp);
+        }, rootSel(''), s.marked);
+        const before = page.url();
+        try { await page.click('#probe'); } catch { /* the page left while clicking */ }
+        await sleep(500);
+        const left = page.url() !== before;
+        check(`${tag} a click on ${s.marked ? 'a data-dt-noclick element' : 'an unmarked element'} ${s.expect_nav ? 'opens' : 'does not open'} the row`, left === s.expect_nav, page.url());
       } else if (s.do === 'click') {
         const t = parseTarget(s.target), root = rootSel(t.prefix);
         if (t.kind === 'th') {
@@ -143,7 +175,9 @@ async function runEntry(browser, entry, ctx0) {
           let file = null;
           for (let i = 0; i < 40 && !file; i++) { await sleep(100); file = readdirSync(dl).find((f) => f.endsWith('.csv')); }
           check(`${tag} the CSV button downloads a file`, file, file || 'none');
-          c.csv = file ? readFileSync(join(dl, file), 'utf8').replace(/^﻿/, '') : null;
+          const raw = file ? readFileSync(join(dl, file)) : null;
+          if (raw) check(`${tag} the file starts with a UTF-8 byte-order mark (EF BB BF)`, raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf, raw.subarray(0, 4).toString('hex'));
+          c.csv = raw ? raw.toString('utf8').replace(/^\uFEFF/, '') : null;
           const inPage = await page.evaluate((root) => window.DataTable && window.DataTable.csv(document.querySelector(root)), root);
           if (c.csv !== null) check(`${tag} the file is the page's CSV`, c.csv === inPage, file);
         } else throw new Error(`click target ${s.target} is not in this runner (a pending feature)`);
@@ -172,6 +206,7 @@ async function runEntry(browser, entry, ctx0) {
         await openMenu(page, rootSel(''));
         await page.click(`${rootSel('')} [data-dt-view-open="${s.name}"]`);
         await sleep(100);
+        for (const [k, v] of s.adds || []) c.changes.push([k, v]);   // the own params the saved view brings
       } else if (s.do === 'reload') {
         await page.goto(page.url(), { waitUntil: 'networkidle0' });
       } else if (s.do === 'switch_subject') {
@@ -218,7 +253,7 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
   const root = rootSel(prefix);
   const what = s.what;
   if (what === 'order') {
-    const k = s.column, rows = await page.evaluate(ROWS, root);
+    const k = s.column, rows = await c.rows(root);
     const shown = rows.filter((r) => !r.hidden);
     const firstDir = await page.$eval(`${root} th[data-k="${k}"]`, (th) => th.dataset.dtFirstDir || 'asc');
     const dir = sortDirAfter(c.clicks[prefix + k] || 0, firstDir);
@@ -234,7 +269,7 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
       if (want) check(`${tag} ${k} ${dir} is the fixture's order`, JSON.stringify(ids) === JSON.stringify(want), `${ids} vs ${want}`);
     }
   } else if (what === 'visible_rows') {
-    const rows = await page.evaluate(ROWS, root);
+    const rows = await c.rows(root);
     const shown = rows.filter((r) => !r.hidden).map((r) => r.id);
     const want = expectedVisible(rows, c.state);
     check(`${tag} visible rows follow the state ${JSON.stringify(c.state)}`, JSON.stringify(shown) === JSON.stringify(want), `${shown} vs ${want}`);
@@ -245,7 +280,7 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     if (active) check(`${tag} the filter keeps some rows`, shown.length > 0 && shown.length < rows.length, shown.join(','));
     else if (!c.state.q) check(`${tag} no filter: every row shows`, shown.length === rows.length, `${shown.length} of ${rows.length}`);
   } else if (what === 'chip_counts') {
-    const chips = await page.$$eval(`${root} [data-dt-chip]`, (bs) => bs.map((b) => [b.dataset.dtChip, Number((b.querySelector('b') || {}).textContent), b.classList.contains('on')]));
+    const chips = await page.$$eval(`${root} [data-dt-chip]`, (bs) => bs.map((b) => [b.dataset.dtChip, Number((b.querySelector('b') || {}).textContent), b.getAttribute('aria-pressed') === 'true']));
     const key = await page.$eval(`${root} .dt-chips`, (d) => d.dataset.dtKey);
     const want = c.as ? c.fixture.expect[c.as].facets[key] : c.fixture.expect.chip_counts[key];
     const got = Object.fromEntries(chips.filter(([v]) => v !== '').map(([v, n]) => [v, n]));
@@ -256,7 +291,7 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     const on = chips.filter((x) => x[2]).map((x) => x[0]);
     check(`${tag} the picked chip is on`, JSON.stringify(on) === JSON.stringify([c.state.filters[key] || '']), on.join(','));
     if (c.state.filters[key]) {
-      const rows = await page.evaluate(ROWS, root);
+      const rows = await c.rows(root);
       const shown = rows.filter((r) => !r.hidden).map((r) => r.id), wantRows = expectedVisible(rows, c.state);
       check(`${tag} the chip filters the rows`, JSON.stringify(shown) === JSON.stringify(wantRows) && shown.length > 0, `${shown} vs ${wantRows}`);
     }
@@ -268,7 +303,7 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     else throw new Error(`url_param ${s.param} is not in this runner (a pending feature)`);
     check(`${tag} ${s.param} in the URL`, got === want, `${got} vs ${want}`);
     if (s.param === 'cols') {
-      const off = await page.$$eval(`${root} [data-k]`, (els) => els.filter((e) => e.classList.contains('dt-off')).map((e) => e.dataset.k));
+      const off = await page.$$eval(`${root} [data-k]`, (els) => els.filter((e) => getComputedStyle(e).display === 'none').map((e) => e.dataset.k));
       for (const k of c.toggled) check(`${tag} column ${k} cells follow`, colSpec(c, k).hidden_default ? !off.includes(k) : off.includes(k), off.join(','));
     }
   } else if (what === 'url') {
@@ -285,12 +320,15 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     check(`${tag} a CSV was downloaded`, c.csv !== null);
     if (c.csv === null) return;
     const recs = csvRecords(c.csv);
-    const head = await page.$$eval(`${root} thead th[data-k]`, (ths) => ths.filter((t) => !t.classList.contains('dt-off')).map((t) => t.textContent.replace(/\s+/g, ' ').trim()));
-    check(`${tag} the header is the shown columns`, JSON.stringify(recs[0]) === JSON.stringify(head), `${recs[0]} vs ${head}`);
-    const rows = (await page.evaluate(ROWS, root)).filter((r) => !r.hidden);
+    const head = (await page.$$eval(`${root} thead th[data-k]`, (ths) => ths.filter((t) => getComputedStyle(t).display !== 'none')
+      .map((t) => [t.dataset.k, t.textContent.replace(/\s+/g, ' ').trim()]))).filter(([k]) => colSpec(c, k).csv !== false).map(([, t]) => t);
+    check(`${tag} the header is the shown columns that are not csv:false`, JSON.stringify(recs[0]) === JSON.stringify(head), `${recs[0]} vs ${head}`);
+    const rows = (await c.rows(root)).filter((r) => !r.hidden);
     const first = Object.keys(rows[0]?.cells || {})[0];
     check(`${tag} one line per matching row, in the shown order`, JSON.stringify(recs.slice(1).map((r) => r[0].replace(/^'/, ''))) === JSON.stringify(rows.map((r) => r.cells[first].text)),
       `${recs.slice(1).map((r) => r[0])} vs ${rows.map((r) => r.cells[first].text)}`);
+    const nope = (c.fixture.expect?.csv_must_not_contain || []).filter((x) => c.csv.includes(x));
+    if (c.fixture.expect?.csv_must_not_contain) check(`${tag} no value of a csv:false column is in the file`, !nope.length, nope.join(', '));
     const formula = recs.slice(1).flat().filter((f) => /^[=+@]/.test(f) || /^-(?!\d+(\.\d+)?$)/.test(f));
     check(`${tag} formula starts are guarded`, !formula.length, formula.join(' | '));
     if (c.state.q === 'acme' && c.fixture.expect?.csv_for_search_acme) check(`${tag} the fixture's CSV rows`, rows.map((r) => r.id).join() === c.fixture.expect.csv_for_search_acme.join());
@@ -303,10 +341,10 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
   } else if (what === 'empty_state') {
     const st = await page.evaluate((root) => {
       const r = document.querySelector(root), none = r.querySelector('tbody.dt-none');
-      const vis = (el) => !!el && !el.hidden && !el.closest('[hidden]') && el.getClientRects().length > 0;
+      const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
       const rows = [...r.querySelectorAll('tr[data-dt-row]')];
       return { none: vis(none), clear: vis(none && none.querySelector('[data-dt-clear]')), total: rows.length,
-        shown: rows.filter((x) => !x.classList.contains('is-hidden')).length };
+        shown: rows.filter(vis).length };
     }, root);
     if (s.state === 'empty') check(`${tag} an empty list says so, no clear`, st.none && st.total === 0 && !st.clear, JSON.stringify(st));
     else {
@@ -314,7 +352,8 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
       if (st.clear) {
         await page.click(`${root} tbody.dt-none [data-dt-clear]`);
         await sleep(100);
-        const back = await page.evaluate((root) => [...document.querySelectorAll(root + ' tr[data-dt-row]')].filter((x) => !x.classList.contains('is-hidden')).length, root);
+        const back = await page.evaluate((root) => [...document.querySelectorAll(root + ' tr[data-dt-row]')]
+          .filter((x) => x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden').length, root);
         check(`${tag} clear brings every row back`, back === st.total, `${back} of ${st.total}`);
         c.state = { q: '', filters: {} };
       }
@@ -338,6 +377,19 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
       if (x.expect === 'reject') check(`${tag} ${x.id}: no href`, h.length === 0, h.join(' '));
       else check(`${tag} ${x.id}: linked`, h.includes(x.cell.url), h.join(' '));
     }
+  } else if (what === 'row_attrs') {
+    // every vectors/attr-name.json case drawn as one row's attrs (the first row has none: the control); a name is on the row as
+    // data-<name> exactly when the vector says it is safe, and a refused one adds no attribute of any kind
+    const got = await page.evaluate((root) => Object.fromEntries([...document.querySelectorAll(root + ' tr[data-dt-row]')]
+      .map((tr) => [tr.dataset.dtId, tr.getAttributeNames().sort()])), root);
+    const base = got.control;
+    check(`${tag} the control row is drawn`, Array.isArray(base));
+    c.fixture.cases.forEach((x, i) => {
+      const have = got['a' + i];
+      if (!have || !base) { check(`${tag} ${x.id} drawn`, false); return; }
+      const want = (x.expect.ok ? [...base, 'data-' + x.input.name] : base).slice().sort();
+      check(`${tag} ${x.id}: ${JSON.stringify(x.input.name)} ${x.expect.ok ? 'is drawn' : 'adds no attribute'}`, JSON.stringify(have) === JSON.stringify(want), have.join(' '));
+    });
   } else if (what === 'td_classes') {
     const r = await page.evaluate((root) => {
       const t = document.querySelector(root);
@@ -351,7 +403,7 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
       else check(`${tag} ${x.id}: class kept`, got !== undefined && x.cls.split(' ').every((k) => got.split(/\s+/).includes(k)), got);
     }
   } else if (what === 'row_ids') {
-    const rows = await page.evaluate(ROWS, root);
+    const rows = await c.rows(root);
     if (s.scope === 'visible') {
       const want = c.fixture.view_replay.expect_ids, got = rows.filter((r) => !r.hidden).map((r) => r.id);
       check(`${tag} the view shows ${c.as}'s scope only`, JSON.stringify(got) === JSON.stringify(want), `${got} vs ${want}`);
@@ -385,13 +437,13 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     check(`${tag} the chrome shows only the app's words`, !left.length, `${left.join(' ')} in ${JSON.stringify(r.out).slice(0, 400)}`);
     // Not vacuous: after the steps changed the state, the count must show it (a script that never ran spells no English
     // either, so the global no-script mutant has to fail here).
-    const rows = await page.evaluate(ROWS, root), want = expectedVisible(rows, c.state).length;
+    const rows = await c.rows(root), want = expectedVisible(rows, c.state).length;
     const nums = ((await page.$eval(`${root} [data-dt-count]`, (el) => el.textContent)).match(/\d+/g) || []).map(Number);
     check(`${tag} the count follows the state`, nums.length === 2 && nums[0] === want && nums[1] === rows.length, `${nums} vs ${want} of ${rows.length}`);
   } else if (what === 'sort_state') {
     const st = await page.evaluate((root) => window.DataTable && window.DataTable.state(document.querySelector(root)), root);
     const aria = await page.$$eval(`${root} thead th[aria-sort]`, (ths) => ths.map((t) => t.getAttribute('aria-sort')).filter((a) => a !== 'none'));
-    const rows = (await page.evaluate(ROWS, root)).filter((r) => !r.hidden);
+    const rows = (await c.rows(root)).filter((r) => !r.hidden);
     check(`${tag} the stale sort is ignored`, st && st.sort === null, JSON.stringify(st && st.sort));
     check(`${tag} no header shows a sort`, !aria.length, aria.join(','));
     check(`${tag} the page's own order`, rows.every((r, i) => i === 0 || rows[i - 1].i < r.i), rows.map((r) => r.id).join(','));

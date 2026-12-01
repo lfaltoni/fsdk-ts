@@ -10,14 +10,22 @@ const scan = (...paths: string[]) => spawnSync('python3', ['-I', SCAN, ...paths]
 describe('esc.no-innerhtml: tools/check_no_innerhtml.py', () => {
   const fx = (n: string) => join(SPEC_DIR, 'fixtures/innerhtml', n);
   it('MUST FAIL on each forbidden pattern (a scanner that finds nothing is blind)', () => {
-    for (const n of ['assign.js.txt', 'assign-outer.js.txt', 'insert-adjacent.js.txt', 'append-assign.js.txt', 'react-dangerous.tsx.txt', 'document-write.js.txt']) {
+    for (const n of ['assign.js.txt', 'assign-outer.js.txt', 'insert-adjacent.js.txt', 'append-assign.js.txt', 'react-dangerous.tsx.txt', 'document-write.js.txt',
+      // 1.4.0: the forms the line scanner walked past
+      'bracket-assign.js.txt', 'object-assign.js.txt', 'split-line.js.txt', 'after-string-slashes.js.txt', 'srcdoc-attribute.js.txt',
+      'domparser-eval.js.txt', 'template-literal.js.txt', 'after-regex-literal.js.txt', 'unterminated-string.js.txt']) {
       const r = scan(fx(n));
       expect(r.status, n).toBe(1);
       expect(r.stdout + r.stderr).toContain(n);
     }
   });
-  it('passes the safe fixture (textContent, createElement, clearing with an empty string)', () => {
+  it('passes the safe fixtures (textContent, createElement, clearing with an empty string, mentions in comments and strings)', () => {
     expect(scan(fx('safe.js.txt')).status).toBe(0);
+    expect(scan(fx('safe-comments-regex.js.txt')).status).toBe(0);
+  });
+  it('1.4.0: every must-fail fixture in the folder is reported (the runner\'s own mutant), none of the safe ones', () => {
+    const all = readdirSync(join(SPEC_DIR, 'fixtures/innerhtml'));
+    for (const n of all) expect(scan(fx(n)).status, n).toBe(n.startsWith('safe') ? 0 : 1);
   });
   it('scans a directory tree and reports the file and line', () => {
     const r = scan(join(SPEC_DIR, 'fixtures/innerhtml'));
@@ -78,6 +86,10 @@ describe('datatable.css', () => {
     expect(rules).not.toMatch(/\.lv[-\s{.,:]|data-lv|\blv-/);
     for (const sel of ['.dt-bar', '.dt-table', '.dt-sort', '.dt-off', '.dt-group-head', '.dt-pop', '.dt-chips'])
       expect(css, sel).toContain(sel);
+  });
+  it('1.4.0: hides what the script filters out (.is-hidden) and hide_below sm (.hide-sm): the script only sets the class', () => {
+    expect(css).toMatch(/\.dt \.is-hidden\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/@media \(max-width: 700px\)\s*\{\s*\.dt \.hide-sm\s*\{\s*display:\s*none/);
   });
   it('reads only --dt-* custom properties outside the token block (tokens are defined once, with fallbacks)', () => {
     const afterTokens = css.slice(css.indexOf('/* END TOKENS */'));

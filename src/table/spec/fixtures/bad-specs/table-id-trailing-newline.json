@@ -1,0 +1,19 @@
+{
+  "reason": "1.4.0: a table id with a trailing newline would end up in a URL prefix and an attribute.",
+  "guard": "schema:/properties/id/pattern",
+  "error_contains": "/id",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "A"
+      }
+    ],
+    "id": "t\n"
+  }
+}

@@ -116,6 +116,42 @@
         "text": ""
       },
       "expect": ""
+    },
+    {
+      "id": "bom-then-formula",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "﻿=cmd"
+      },
+      "expect": "'=cmd",
+      "note": "1.4.0: U+FEFF is whitespace to JavaScript (trimmed) so the formula start is guarded; Python's split() kept it"
+    },
+    {
+      "id": "nel-is-not-whitespace",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "=cmd"
+      },
+      "expect": "=cmd",
+      "note": "1.4.0: U+0085 is not JavaScript whitespace, so it is not a formula start (Python's split() said it was)"
+    },
+    {
+      "id": "unit-separator-is-not-whitespace",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "\u001f=x"
+      },
+      "expect": "\u001f=x",
+      "note": "1.4.0: U+001F likewise"
+    },
+    {
+      "id": "arabic-digit-not-a-number",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "-٣"
+      },
+      "expect": "'-٣",
+      "note": "1.4.0: only ASCII digits make a plain negative number (Python's \\d matched this one)"
     }
   ]
 }

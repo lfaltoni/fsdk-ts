@@ -1,0 +1,380 @@
+{
+  "vector": "attr-name",
+  "cases": [
+    {
+      "id": "plain",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "owner-id"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "digits",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "x1"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "number-only",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "123"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "reserved-href",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "href"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-src",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "src"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-srcdoc",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "srcdoc"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-style",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "style"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-action",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "action"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-formaction",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "formaction"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-i",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "i"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-id",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "id"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-k",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "k"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-s",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "s"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-f",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "f"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-fs",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "fs"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "reserved-flags",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "flags"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "a name the table's row, a link or a handler uses"
+    },
+    {
+      "id": "event-handler",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "onclick"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "on* is any event handler"
+    },
+    {
+      "id": "event-handler-dash",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "on-click"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "table-own",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "dt-id"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "dt-* is the table's own data-dt-*"
+    },
+    {
+      "id": "htmx-get",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "hx-get"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: data-hx-* is htmx; hx-on evaluates script"
+    },
+    {
+      "id": "htmx-on",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "hx-on--click"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "alpine",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "x-data"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: Alpine x-*"
+    },
+    {
+      "id": "vue",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "v-html"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: Vue v-*"
+    },
+    {
+      "id": "angular",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "ng-click"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: AngularJS ng-*"
+    },
+    {
+      "id": "bootstrap",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "bs-toggle"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: Bootstrap data-bs-*"
+    },
+    {
+      "id": "turbo",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "turbo-frame"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: Hotwire Turbo"
+    },
+    {
+      "id": "stimulus",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "controller"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: Stimulus data-controller names code to run"
+    },
+    {
+      "id": "sveltekit",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "sveltekit-reload"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: SvelteKit data-sveltekit-*"
+    },
+    {
+      "id": "uppercase",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "Owner"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "underscore",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "a_b"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "space",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "a b"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "empty",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": ""
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "dot",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "a.b"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "trailing-newline",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "owner\n"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: a trailing newline was accepted by Python's $"
+    },
+    {
+      "id": "reserved-trailing-newline",
+      "covers": "esc.attr-name",
+      "input": {
+        "name": "href\n"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: the reserved-name list was bypassed with a newline"
+    }
+  ]
+}

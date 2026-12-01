@@ -23,7 +23,7 @@ table, `<id>.` for a second one (`b.sort=name`). Golden cases: `vectors/url-stat
 - Only this table's own params are read; foreign params and the other table's prefixed params are ignored.
 - A `sort` whose key is no sortable column of this table (stale link, hand-typed, odd characters) is ignored: no error, page order.
 - A filter param for a column that is not filterable is ignored.
-- `page` that is not an integer >= 1 is 1. `size` that is not listed in `page_sizes` is the table's `page_size` (never a huge page).
+- `page` that is not an integer >= 1 is 1 (ASCII digits `0-9` only: `²` or `٣` is not a number). `size` that is not listed in `page_sizes` is the table's `page_size` (never a huge page).
 - Values are read as `application/x-www-form-urlencoded` (`+` is a space).
 
 ## Writing (serialize)
@@ -37,6 +37,10 @@ table, `<id>.` for a second one (`b.sort=name`). Golden cases: `vectors/url-stat
 
 ## Saved views
 
-A saved view is a name for a query string. Its "own params" are the page's unprefixed params for a table with no prefix (every
-param without a `.`), or the params starting with the prefix. Opening a view replaces the table's own params and keeps the rest.
-A view carries no row data, so opening it as another subject shows that subject's scope only (`exposure.view-replay`).
+A saved view is a name for a query string. Its "own params" are the table's own names only (1.4.0): the grammar's state names
+(`q sort flag cols order group page size`) and its column keys, each with the table's prefix. Every other param on the page (`tab=settings`,
+`id=7`, another table's `b.q`) is the page's, never stored in a view and never touched by opening one. Opening a view removes the
+table's own params from the URL, adds the view's, and keeps the rest; a view an older script saved with page params in it
+has those params ignored on open (only own names are read back). A view carries no row data, so opening it as another subject shows
+that subject's scope only (`exposure.view-replay`). Golden cases: `own_query` and `open_view` in `vectors/url-state.json`.
+Browser storage keys: `dt-views:<path>:<prefix>` (an adopter of the earlier `lv-views:` script moves its keys once).
