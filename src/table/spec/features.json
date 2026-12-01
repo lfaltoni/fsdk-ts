@@ -566,7 +566,7 @@
           "what": "hrefs"
         }
       ],
-      "expect": "a link cell url that is not relative or http(s) is rejected by Python validate, TS validate and the JS enhancer, and renders no href",
+      "expect": "a link cell url that is not relative, http(s), mailto: or tel: is rejected by Python validate, TS validate and the JS enhancer, and renders no href",
       "must_fail": {
         "name": "mutant:url-scheme-allow-all",
         "how": "accept every scheme: the javascript:, data:, // and JaVaScRiPt: cells must then show up as an href and fail the drive"

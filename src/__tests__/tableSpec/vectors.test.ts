@@ -46,7 +46,7 @@ describe('vectors checked against their reference', () => {
       const errs = checkCell({ v: 'x', url: c.input.url });
       expect(errs.length === 0, `${c.id} (${c.input.url})`).toBe(c.expect.ok);
     }
-    for (const n of ['javascript', 'javascript-mixed-case', 'data', 'protocol-relative', 'backslash-host', 'relative', 'https', 'http-upper', 'relative-with-colon-in-query', 'tab-in-scheme'])
+    for (const n of ['javascript', 'javascript-mixed-case', 'data', 'protocol-relative', 'backslash-host', 'relative', 'https', 'http-upper', 'relative-with-colon-in-query', 'tab-in-scheme', 'mailto', 'tel', 'mailto-upper', 'mailto-space', 'mailtox', 'vbscript-mixed'])
       expect(ids('url-scheme'), n).toContain(n);
   });
 
