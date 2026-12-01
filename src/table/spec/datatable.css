@@ -12,7 +12,7 @@
   --dt-c-accent: var(--c-accent, #1f5f86); --dt-c-accent-bg: var(--c-accent-bg, #d9e6ee); --dt-c-backdrop: var(--c-backdrop, rgb(0 0 0 / .45));
   --dt-bw-hair: var(--bw-hair, 1px); --dt-radius: var(--radius, 4px); --dt-f-display: var(--f-display, system-ui, sans-serif);
   --dt-w-col-xs: var(--w-col-xs, 4.5rem); --dt-w-col-sm: var(--w-col-sm, 6.5rem); --dt-w-col-md: var(--w-col-md, 9rem);
-  --dt-w-col-lg: var(--w-col-lg, 13rem); --dt-w-menu: var(--w-menu, 15rem); --dt-w-search: var(--w-lv-search, 13rem);
+  --dt-w-col-lg: var(--w-col-lg, 13rem); --dt-w-menu: var(--w-menu, 15rem); --dt-w-search: 13rem;
   --dt-h-appbar: var(--h-appbar, 46px);
 }
 @media (prefers-color-scheme: dark) {
@@ -37,7 +37,7 @@
 .dt-search { position: relative; display: inline-flex; align-items: center; color: var(--dt-c-muted); }
 .dt-search > .icon { position: absolute; left: var(--dt-s-2); pointer-events: none; }
 .dt-search .input { width: var(--dt-w-search); padding: var(--dt-s-1) var(--dt-s-2) var(--dt-s-1) var(--dt-s-5); font-size: var(--dt-t-sm); }
-.dt-chips { gap: var(--dt-s-0); }
+.dt-chips { gap: var(--dt-s-1); }
 .dt-chips--many { order: 3; flex: 1 1 100%; }   /* many or long values (accounts on /todo): the chips take a second line of their own, the toolbar's own controls stay on the first */
 .dt-bar .dt-select { width: auto; max-width: var(--dt-w-col-md); padding: var(--dt-s-1) var(--dt-s-2); font-size: var(--dt-t-sm); color: var(--dt-c-muted); }
 .dt-bar .dt-select.is-on { color: var(--dt-c-accent); border-color: var(--dt-c-accent); background: var(--dt-c-accent-bg); }   /* filter on */
@@ -99,6 +99,7 @@
 .dt-save .btn { white-space: nowrap; }
 @media (max-width: 700px) {
   .dt-search, .dt-search .input { width: 100%; }
+  .dt-table th, .dt-table td { padding: var(--dt-s-1); }       /* phone: tighter cells */
   .dt-bar { position: relative; }
   .dt-end { margin-left: 0; flex-wrap: wrap; }
   .dt-end .dt-menu { position: static; }                    /* the menus open across the toolbar's width */
