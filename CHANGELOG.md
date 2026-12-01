@@ -4,7 +4,15 @@ All notable changes to fsdk-ts. Entries use FSDK's markers: `BREAKING:` (removed
 `Migration:`), `BEHAVIOUR:` (same signature, different observable behaviour). The first release number is Leo's call
 (DIST-PLAN T1); until then everything sits under Unreleased.
 
-## [Unreleased]
+## Compatibility
+
+One row per fsdk-ts release (DIST-PLAN WP7). FSDK's release gate reads the newest row to pick the fsdk-ts tag for
+its browser conformance run. Empty until the first release (its number is Leo's call, T1).
+
+| fsdk-ts | tested with foundation-sdk | fsdkCompat | table spec (version, lock sha12) |
+|---------|----------------------------|------------|----------------------------------|
+
+## Unreleased
 
 ### Changed
 - BREAKING: the main barrel (`'fsdk-ts'`) no longer re-exports the table module (`useServerTable`, `useAuditTable`,
