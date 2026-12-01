@@ -292,6 +292,61 @@
       "expect": {
         "ok": false
       }
+    },
+    {
+      "id": "relative-trailing-newline",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "/ok\n"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: Python's $ matched before a final newline; both halves reject"
+    },
+    {
+      "id": "https-trailing-newline",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "http://x/\n"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: trailing newline"
+    },
+    {
+      "id": "mailto-trailing-newline",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "mailto:x\n"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: trailing newline"
+    },
+    {
+      "id": "relative-bom",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "/ok﻿"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: JS \\s includes U+FEFF; Python's did not"
+    },
+    {
+      "id": "relative-nbsp",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "/a b"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "1.4.0: no-break space is whitespace in JS (\\s)"
     }
   ]
 }

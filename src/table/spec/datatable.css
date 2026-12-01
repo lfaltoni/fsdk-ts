@@ -33,6 +33,8 @@
    page's embedded table (tighter, no sticky header). Colours: the tokens only (VIS-01). */
 .dt { margin-top: var(--dt-s-5); }
 .dt [hidden][hidden] { display: none; }                    /* over .chip's and .btn's own display */
+.dt .is-hidden { display: none; }                         /* a row or group the script filtered out (the script only sets the class) */
+@media (max-width: 700px) { .dt .hide-sm { display: none; } }   /* hide_below: sm */
 .dt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dt-s-2) var(--dt-s-3); padding-bottom: var(--dt-s-2); }
 .dt-search { position: relative; display: inline-flex; align-items: center; color: var(--dt-c-muted); }
 .dt-search > .icon { position: absolute; left: var(--dt-s-2); pointer-events: none; }

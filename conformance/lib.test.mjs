@@ -16,7 +16,8 @@ const CAPS = {
   mutants: ['sort-off', 'search-off', 'filters-off', 'chips-off', 'columns-off', 'csv-off', 'views-off', 'url_state-off', 'empty-off',
     'no-script', 'autoescape-off', 'url-scheme-allow-all', 'cls-charset-off', 'innerhtml-fixture', 'csv-guard-off', 'unscoped',
     'hidden-col-sent', 'sort-as-text', 'empty-first', 'stale-sort-applied', 'search-all-columns', 'foreign-dropped', 'prefix-ignored',
-    'search-any-word', 'english-in-script', 'over-cap-truncates', 'reset-keeps-empty-filter', 'odd-sort-throws'],
+    'search-any-word', 'english-in-script', 'over-cap-truncates', 'reset-keeps-empty-filter', 'odd-sort-throws',
+    'attr-name-off', 'hidden-css-off', 'csv-flag-ignored', 'searchable-ignored', 'views-own-by-dot', 'swap-inside-ignored', 'noclick-ignored'],
   mutant_na: { 'view-carries-scope': 'client page holds one scope; WP8 builds the server-mode mutant' },
 };
 
@@ -81,6 +82,15 @@ describe('plan', () => {
     expect(none.mustFail).toContain('switch.chips');
     expect(none.mustFail).not.toContain('esc.autoescape');
     expect(m.na.map((x) => x.mutant)).toEqual(['view-carries-scope']);
+  });
+  it('1.4.0: every new entry names the mutant that must fail it; dropping the CSS mutant is a blind drive', () => {
+    const want = { 'esc.attr-name': 'attr-name-off', 'behaviour.filtered-rows-hidden': 'hidden-css-off', 'behaviour.csv-column-off': 'csv-flag-ignored',
+      'behaviour.searchable-off': 'searchable-ignored', 'behaviour.views-foreign-params': 'views-own-by-dot',
+      'behaviour.swap-reapplies': 'swap-inside-ignored', 'behaviour.row-noclick': 'noclick-ignored' };
+    for (const [id, m] of Object.entries(want)) expect(byId.get(id).must_fail.name, id).toBe(`mutant:${m}`);
+    const p = planRun(spec.features.entries, CAPS);
+    const m = mutantPlan(spec.features.entries, p, { ...CAPS, mutants: CAPS.mutants.filter((x) => x !== 'hidden-css-off') });
+    expect(m.errors.join()).toMatch(/hidden-css-off/);
   });
   it('MUST FAIL: a mutant the harness does not offer (and does not excuse) is a blind drive', () => {
     const p = planRun(spec.features.entries, CAPS);

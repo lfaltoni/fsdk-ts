@@ -12,14 +12,15 @@ files, so a table spec written once behaves the same in both. Nothing in this fo
 | `words.schema.json` | the words a table needs; the app supplies them (SE `ui.yaml` `list_view` pattern). |
 | `features.json` | the conformance checklist: one entry per feature switch, escaping row (`esc.*`), data-exposure row (`exposure.*`) and wrong-behaviour fixture, each with its named must-fail mutant. |
 | `url-grammar.md` | the one URL grammar, read and written the same way by both halves. |
-| `vectors/` | golden cases `{id, covers, input, expect}`: `normalize-cell.json`, `compare.json`, `option-order.json`, `shown-cols.json`, `url-state.json`, `csv-cell.json`, `sort-whitelist.json`, `like-escape.json`, `url-scheme.json`, `cls-charset.json`. |
+| `vectors/` | golden cases `{id, covers, input, expect}`: `normalize-cell.json`, `compare.json`, `option-order.json`, `shown-cols.json`, `url-state.json`, `csv-cell.json`, `sort-whitelist.json`, `like-escape.json`, `url-scheme.json`, `cls-charset.json`, `attr-name.json` (1.4.0: the row `data-<name>` rule). |
 | `fixtures/specs/` | specs that must be accepted. |
 | `fixtures/bad-specs/` | specs that must be rejected; each has `reason`, the `guard` that rejects it, and `error_contains`. |
 | `fixtures/xss-cells.json` | markup and URL attack strings both harnesses draw. |
 | `fixtures/two-tenant.json` | rows owned by tenant A and B, the `as=A\|B` param and the `unscoped=1` mutant flag, for the `exposure.*` rows. |
+| `fixtures/rows-column-flags.json` | 1.4.0: rows with a `searchable:false` and a `csv:false` column, for the column-flag drives. |
 | `fixtures/rows-basic.json` | client-mode rows with the expected orders, searches and counts. |
 | `fixtures/innerhtml/` | must-fail and safe samples for `tools/check_no_innerhtml.py` (`.txt` so nothing loads them). |
-| `datatable.css` | the default look (`--dt-*` tokens), taken from the SE dashboard list view. |
+| `datatable.css` | the default look (1.4.0: it hides `.is-hidden` rows and `.hide-sm` columns itself) (`--dt-*` tokens), taken from the SE dashboard list view. |
 | `VERSION`, `spec.lock` | the contract version and the hash of this folder. |
 | `README.md` | this file. |
 

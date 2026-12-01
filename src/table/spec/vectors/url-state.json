@@ -1111,12 +1111,29 @@
       "input": {
         "op": "own_query",
         "prefix": "",
-        "search": "?q=a&b.q=z&utm=1"
+        "search": "?q=a&b.q=z&utm=1",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
       },
       "expect": {
-        "query": "q=a&utm=1"
+        "query": "q=a"
       },
-      "note": "a saved view keeps the page's unprefixed params; another table's prefixed params are not part of it"
+      "note": "1.4.0: a saved view keeps this table's own params (state names + its column keys), not every param without a '.'; utm is the page's"
     },
     {
       "id": "view-query-prefixed",
@@ -1124,11 +1141,338 @@
       "input": {
         "op": "own_query",
         "prefix": "b.",
-        "search": "?q=a&b.q=z&b.sort=-owner"
+        "search": "?q=a&b.q=z&b.sort=-owner",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
       },
       "expect": {
         "query": "b.q=z&b.sort=-owner"
       }
+    },
+    {
+      "id": "parse-page-superscript",
+      "covers": "exposure.page-bounds",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?page=%C2%B2",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "1.4.0: U+00B2 is not a digit; Python's isdigit() said it was and int() then raised"
+    },
+    {
+      "id": "parse-page-arabic-digit",
+      "covers": "exposure.page-bounds",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?page=%D9%A3",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "1.4.0: only ASCII 0-9; an Arabic-Indic digit is a bad page (1) in both halves"
+    },
+    {
+      "id": "parse-size-superscript",
+      "covers": "exposure.page-bounds",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?size=%C2%B2",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "1.4.0: a non-ASCII digit in size falls back to page_size"
+    },
+    {
+      "id": "view-query-foreign-excluded",
+      "covers": "switch.views",
+      "input": {
+        "op": "own_query",
+        "prefix": "",
+        "search": "?tab=settings&q=alpha&owner=ann&id=7",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
+      },
+      "expect": {
+        "query": "q=alpha&owner=ann"
+      },
+      "note": "1.4.0: tab and id belong to the page"
+    },
+    {
+      "id": "view-open-keeps-foreign",
+      "covers": "switch.views",
+      "input": {
+        "op": "open_view",
+        "prefix": "",
+        "search": "?tab=other&id=7&q=zzz",
+        "stored": "q=alpha&owner=ann",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
+      },
+      "expect": {
+        "search": "?tab=other&id=7&q=alpha&owner=ann"
+      },
+      "note": "1.4.0: opening a view replaces the table's own params and leaves tab and id alone"
+    },
+    {
+      "id": "view-open-ignores-foreign-in-old-view",
+      "covers": "switch.views",
+      "input": {
+        "op": "open_view",
+        "prefix": "",
+        "search": "?tab=other&q=zzz",
+        "stored": "tab=settings&q=alpha",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
+      },
+      "expect": {
+        "search": "?tab=other&q=alpha"
+      },
+      "note": "1.4.0: a view saved by an older script that stored foreign params does not write them back"
+    },
+    {
+      "id": "view-open-prefixed",
+      "covers": "switch.views",
+      "input": {
+        "op": "open_view",
+        "prefix": "b.",
+        "search": "?q=a&b.q=z&b.sort=-owner",
+        "stored": "b.q=new",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
+      },
+      "expect": {
+        "search": "?q=a&b.q=new"
+      },
+      "note": "another table's params and the table's own old ones: the old own go, the stored come"
+    },
+    {
+      "id": "view-open-empty-view",
+      "covers": "switch.views",
+      "input": {
+        "op": "open_view",
+        "prefix": "",
+        "search": "?tab=other&q=zzz",
+        "stored": "",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          }
+        ]
+      },
+      "expect": {
+        "search": "?tab=other"
+      },
+      "note": "an empty view clears the table's own params"
     }
   ]
 }

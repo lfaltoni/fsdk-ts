@@ -3,12 +3,13 @@ import { exists, listJson, readJson } from './helpers';
 
 const SWITCHES = ['sort', 'search', 'filters', 'chips', 'columns', 'reorder_cols', 'reorder_rows', 'group', 'csv', 'views',
   'url_state', 'paging', 'empty'];
-const ESC = ['esc.autoescape', 'esc.url-scheme', 'esc.cls-charset', 'esc.no-innerhtml', 'esc.csv-formula', 'esc.like'];
+const ESC = ['esc.autoescape', 'esc.url-scheme', 'esc.cls-charset', 'esc.no-innerhtml', 'esc.csv-formula', 'esc.like', 'esc.attr-name'];
 const EXPOSURE = ['exposure.page-scope', 'exposure.json-scope', 'exposure.csv-scope', 'exposure.facet-scope',
   'exposure.page-bounds', 'exposure.hidden-col-not-sent', 'exposure.view-replay'];
 const BEHAVIOUR = ['behaviour.numeric-order', 'behaviour.empty-last', 'behaviour.injected-sort', 'behaviour.stale-link',
   'behaviour.hidden-col-not-searched', 'behaviour.foreign-params', 'behaviour.two-tables', 'behaviour.search-all-words',
-  'behaviour.sentinel-words', 'behaviour.over-cap', 'behaviour.reset-paths', 'behaviour.odd-sort-param'];
+  'behaviour.sentinel-words', 'behaviour.over-cap', 'behaviour.reset-paths', 'behaviour.odd-sort-param', 'behaviour.filtered-rows-hidden', 'behaviour.csv-column-off',
+  'behaviour.searchable-off', 'behaviour.views-foreign-params', 'behaviour.swap-reapplies', 'behaviour.row-noclick'];
 
 const features = readJson('features.json');
 const entries: any[] = features.entries;
@@ -100,9 +101,9 @@ describe('features.json', () => {
 
 describe('vectors', () => {
   const files = listJson('vectors');
-  it('has the ten files section 7b names', () => {
+  it('has the ten files section 7b names, and attr-name (1.4.0)', () => {
     for (const f of ['normalize-cell', 'compare', 'option-order', 'shown-cols', 'url-state', 'csv-cell', 'sort-whitelist',
-      'like-escape', 'url-scheme', 'cls-charset'])
+      'like-escape', 'url-scheme', 'cls-charset', 'attr-name'])
       expect(files).toContain(`${f}.json`);
   });
   it('each file is {vector, cases[{id, covers, input, expect}]} with unique case ids, covering known entries', () => {

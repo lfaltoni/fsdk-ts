@@ -125,5 +125,5 @@ describe('1.2.0: an optional group id (the group body anchor)', () => {
   it('rejects uppercase, a leading digit, spaces and quotes', () => {
     for (const id of ['Open', '9a', 'a b', 'a"b', '', '-a']) expect(checkSpec(spec(id)).length, id).toBeGreaterThan(0);
   });
-  it('VERSION is 1.3.0', () => { expect(read('VERSION').trim()).toBe('1.3.0'); });
+  it('VERSION is 1.4.0', () => { expect(read('VERSION').trim()).toBe('1.4.0'); });
 });

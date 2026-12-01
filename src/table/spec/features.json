@@ -1382,6 +1382,239 @@
         "name": "mutant:odd-sort-throws",
         "how": "apply any sort key and look its cells up with a selector built from the raw key: the quote and bracket cases throw and the drive fails"
       }
+    },
+    {
+      "id": "esc.attr-name",
+      "kind": "esc",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [],
+      "vectors": [
+        "attr-name"
+      ],
+      "steps": [
+        {
+          "do": "render",
+          "fixture": "vectors/attr-name.json",
+          "part": "attrs"
+        },
+        {
+          "do": "read",
+          "what": "row_attrs"
+        }
+      ],
+      "expect": "a row's extra data-<name> attribute is drawn only for [a-z0-9-]+ names that are not a handler (on*), the table's own (dt-*, i, k, s, f, fs, flags, id), a link or source (href, src, srcdoc, style, action, formaction) or a framework hook that runs code (hx-*, x-*, v-*, ng-*, bs-*, turbo-*, sveltekit-*, controller); a name with a trailing newline is refused like any other",
+      "must_fail": {
+        "name": "mutant:attr-name-off",
+        "how": "no name check: the handler, htmx, reserved and newline names must reach the markup and fail"
+      }
+    },
+    {
+      "id": "behaviour.filtered-rows-hidden",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "acme"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "a row the filter removes is not on screen: its computed display is none (checked on what the browser shows, not on a class), so the default stylesheet alone hides it",
+      "must_fail": {
+        "name": "mutant:hidden-css-off",
+        "how": "the stylesheet without its .is-hidden rule: the rows get the class and stay on screen, the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.csv-column-off",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-column-flags.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-column-flags.json"
+        },
+        {
+          "do": "click",
+          "target": "csv"
+        },
+        {
+          "do": "read",
+          "what": "csv"
+        }
+      ],
+      "expect": "a column with csv:false is not in the downloaded file (header and cells); the file starts with a UTF-8 byte-order mark",
+      "must_fail": {
+        "name": "mutant:csv-flag-ignored",
+        "how": "export every shown column: the internal column leaves in the file and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.searchable-off",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-column-flags.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-column-flags.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "zzsecret"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "a column with searchable:false is not read by the search, shown or not",
+      "must_fail": {
+        "name": "mutant:searchable-ignored",
+        "how": "search every shown cell: the row whose secret matches stays and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.views-foreign-params",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?tab=a&q=acme"
+        },
+        {
+          "do": "save_view",
+          "name": "v1"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?tab=b&id=7"
+        },
+        {
+          "do": "open_view",
+          "name": "v1",
+          "adds": [
+            [
+              "q",
+              "acme"
+            ]
+          ]
+        },
+        {
+          "do": "read",
+          "what": "url"
+        }
+      ],
+      "expect": "a saved view stores only the table's own params and opening it leaves the page's other params (tab, id) as they are",
+      "must_fail": {
+        "name": "mutant:views-own-by-dot",
+        "how": "own params = every param without a dot: the view carries tab=a and overwrites tab=b, the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.swap-reapplies",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?q=beta"
+        },
+        {
+          "do": "swap"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "after a script swaps the rows inside the table (htmx:afterSettle on the tbody) the URL's state is applied to the fresh rows",
+      "must_fail": {
+        "name": "mutant:swap-inside-ignored",
+        "how": "re-init only tables found below the swap target: the fresh rows show unfiltered and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.row-noclick",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click_row",
+          "marked": true,
+          "expect_nav": false
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click_row",
+          "marked": false,
+          "expect_nav": true
+        }
+      ],
+      "expect": "a click on an element marked data-dt-noclick inside a linked row does not open the row; the same click unmarked does",
+      "must_fail": {
+        "name": "mutant:noclick-ignored",
+        "how": "ignore the marker: the marked click opens the row and the drive fails"
+      }
     }
   ]
 }

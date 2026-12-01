@@ -1,0 +1,5 @@
+// fixture for the esc.no-innerhtml scanner: must be reported
+function draw(td, d) {
+  const label = `${d.map((x) => "a" + x).join("")}`;
+  td.innerHTML = `<b>${label}</b>`;
+}

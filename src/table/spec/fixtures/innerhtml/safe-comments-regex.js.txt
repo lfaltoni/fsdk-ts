@@ -1,0 +1,10 @@
+// fixture: safe patterns, must NOT be reported (mentions of the forbidden names in comments, strings and regex literals)
+/* never assign el.innerHTML = x; use textContent */
+function draw(el, cell) {
+  // el.innerHTML = cell.v;   (a comment)
+  const url = "http://x/y"; // a trailing comment with innerHTML = d
+  const q = /["',]/.test(cell.v) ? '"' + cell.v + '"' : cell.v;
+  const msg = "do not use innerHTML = here";
+  const tpl = `a ${cell.v} b`;
+  el.textContent = q + url + msg + tpl;
+}

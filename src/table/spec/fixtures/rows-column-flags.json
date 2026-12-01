@@ -1,0 +1,103 @@
+{
+  "$comment": "1.4.0: rows for the column-flag drives. `secret` is searchable:false (the search must not read it); `internal` is csv:false (the CSV must not carry it). expect.csv_must_not_contain are values that must not appear in the CSV file.",
+  "table": {
+    "id": "",
+    "mode": "client",
+    "row_key": "id",
+    "features": {
+      "preset": "full",
+      "views": true,
+      "url_state": true,
+      "csv": true
+    },
+    "page_size": 25,
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link",
+        "locked": true
+      },
+      {
+        "key": "acct",
+        "label": "Account",
+        "filterable": true
+      },
+      {
+        "key": "secret",
+        "label": "Secret",
+        "searchable": false
+      },
+      {
+        "key": "internal",
+        "label": "Internal",
+        "csv": false
+      },
+      {
+        "key": "amt",
+        "label": "Amount",
+        "type": "count"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "r1",
+      "cells": {
+        "name": {
+          "v": "Acme Corp",
+          "url": "/r/r1"
+        },
+        "acct": "north",
+        "secret": "zzsecret-one",
+        "internal": "int-7781",
+        "amt": {
+          "v": 5
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "cells": {
+        "name": {
+          "v": "Beta Ltd",
+          "url": "/r/r2"
+        },
+        "acct": "south",
+        "secret": "plain",
+        "internal": "int-7782",
+        "amt": {
+          "v": 12
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "cells": {
+        "name": {
+          "v": "Gamma",
+          "url": "/r/r3"
+        },
+        "acct": "north",
+        "secret": "",
+        "internal": "int-7783",
+        "amt": {
+          "v": 3
+        }
+      }
+    }
+  ],
+  "expect": {
+    "search": {
+      "zzsecret": [],
+      "acme": [
+        "r1"
+      ]
+    },
+    "csv_must_not_contain": [
+      "int-7781",
+      "int-7782",
+      "int-7783"
+    ]
+  }
+}
