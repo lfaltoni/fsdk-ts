@@ -1,12 +1,12 @@
 {
-  "spec_version": "1.0.0",
-  "sha256": "bc596263fa9a760141ec54363b1298f19c76114a0fe36164f1f2c91d98a7df29",
+  "spec_version": "1.1.0",
+  "sha256": "9f6a9c491611684a4b99119613098f45c3b2c759943a99d9def3b07d46776db9",
   "files": {
     "README.md": "6df47496552a7198f1020d853f73027072e7c4669f13e685d27fbdb94445dc0b",
-    "VERSION": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+    "VERSION": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
     "column-spec.schema.json": "e295a62855161e512f921c9c030dacc168b020c274c0322facb2dc4d5fcfbf54",
     "datatable.css": "ec49bae5767be702fb02ca95361deff388c91463ce88fb58141c7bc0738f549e",
-    "features.json": "6ce5717ce42656bc06a6cc8e7d6aae0f40a3eab04827c2048515d8e6e472a744",
+    "features.json": "38cdeebfd0b4b84fade3a31baffafc84a918729ba0e3e420741d393a25a4665f",
     "fixtures/bad-specs/bad-first-dir.json": "a0fe109a749becd6d7e3026c29d26ef76315cc6d7b281ca4ca027037fcfb935d",
     "fixtures/bad-specs/bad-mode.json": "d9e9062718200b6c71e25a755158a1e98480c51b1d1ec76384184bcb2658b13d",
     "fixtures/bad-specs/cls-handler.json": "a1a2f5f7530ed8be31a3596803b66c7732e59f0ae9806d684357f968c036d3bc",
@@ -67,6 +67,6 @@
     "vectors/sort-whitelist.json": "55197c3e70e27b6ca1d7175f5e78261c8f0c25391fb7b3dc8072049f821a1184",
     "vectors/url-scheme.json": "b09e66e64347ddaf1ccbedcde0ac87f454e95f89d132331d7f989ddfed8eef1d",
     "vectors/url-state.json": "473179ed4adce3d9b03dd59df8690ee0980af3446ce5ec4fbbd1aac53a650bfe",
-    "words.schema.json": "3adf70f6a870c8cfcf69b0fba7bbe17e496b9efd56d949ea39fcfae4351fcbae"
+    "words.schema.json": "287a5368e0bc715f64b9fd01684b433fa2e6865793e3a7d01a7a9415f5bbabbb"
   }
 }

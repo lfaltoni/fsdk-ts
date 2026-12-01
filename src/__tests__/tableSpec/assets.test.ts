@@ -37,9 +37,18 @@ describe('esc.no-innerhtml: tools/check_no_innerhtml.py', () => {
 
 describe('words.schema.json', () => {
   const words = readJson('words.schema.json');
-  it('requires every SE list_view word (ui.yaml) and no more', () => {
+  it('requires every SE list_view word (ui.yaml), plus the 1.1.0 words every table draws, and no more', () => {
     expect([...words.required].sort()).toEqual(['any', 'clear', 'columns', 'count', 'csv', 'csv_tip', 'flag_clear', 'more', 'more_tip',
-      'no_match', 'search', 'search_ph', 'view_name', 'view_name_ph', 'view_remove', 'view_save', 'views', 'views_none', 'views_note'].sort());
+      'no_match', 'search', 'search_ph', 'view_name', 'view_name_ph', 'view_remove', 'view_save', 'views', 'views_none', 'views_note',
+      'all', 'none_mark', 'open_record', 'over_cap'].sort());
+  });
+  it('1.1.0 words: open_record carries {name} (the row link label), over_cap carries {n} and {cap}', () => {
+    expect(new RegExp(words.properties.open_record.pattern).test('Open {name}')).toBe(true);
+    expect(new RegExp(words.properties.open_record.pattern).test('Open')).toBe(false);
+    expect(new RegExp(words.properties.over_cap.pattern).test('{n} rows is over the {cap} a page can sort')).toBe(true);
+    expect(new RegExp(words.properties.over_cap.pattern).test('Too many rows')).toBe(false);
+    expect(words.properties.all.minLength).toBe(1);
+    expect(words.properties.none_mark.minLength).toBe(1);
   });
   it('keeps the placeholders the script fills ({n} {m} {label}) in the pattern for count, any, flag_clear', () => {
     expect(new RegExp(words.properties.count.pattern).test('{n} of {m}')).toBe(true);

@@ -7,7 +7,8 @@ const ESC = ['esc.autoescape', 'esc.url-scheme', 'esc.cls-charset', 'esc.no-inne
 const EXPOSURE = ['exposure.page-scope', 'exposure.json-scope', 'exposure.csv-scope', 'exposure.facet-scope',
   'exposure.page-bounds', 'exposure.hidden-col-not-sent', 'exposure.view-replay'];
 const BEHAVIOUR = ['behaviour.numeric-order', 'behaviour.empty-last', 'behaviour.injected-sort', 'behaviour.stale-link',
-  'behaviour.hidden-col-not-searched', 'behaviour.foreign-params', 'behaviour.two-tables', 'behaviour.search-all-words'];
+  'behaviour.hidden-col-not-searched', 'behaviour.foreign-params', 'behaviour.two-tables', 'behaviour.search-all-words',
+  'behaviour.sentinel-words', 'behaviour.over-cap'];
 
 const features = readJson('features.json');
 const entries: any[] = features.entries;
@@ -44,6 +45,16 @@ describe('features.json', () => {
       expect(e.must_fail.name).toBe(`mutant:${s}-off`);
       expect(e.switch).toBe(s);
     }
+  });
+
+  it('1.1.0: switch.empty drives both states (an empty list, and a list a search emptied, which offers clear)', () => {
+    const reads = byId.get('switch.empty').steps.filter((s: any) => s.do === 'read' && s.what === 'empty_state');
+    expect(reads.map((s: any) => s.state)).toEqual(['empty', 'no_match']);
+  });
+
+  it('1.1.0: sentinel words and over-cap rows name their mutants', () => {
+    expect(byId.get('behaviour.sentinel-words').must_fail.name).toBe('mutant:english-in-script');
+    expect(byId.get('behaviour.over-cap').must_fail.name).toBe('mutant:over-cap-truncates');
   });
 
   it('every entry that needs a fixture or vector points at a file that exists', () => {

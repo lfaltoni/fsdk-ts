@@ -480,7 +480,12 @@
         },
         {
           "do": "read",
-          "what": "empty_state"
+          "what": "empty_state",
+          "state": "empty"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
         },
         {
           "do": "type",
@@ -489,13 +494,14 @@
         },
         {
           "do": "read",
-          "what": "empty_state"
+          "what": "empty_state",
+          "state": "no_match"
         }
       ],
-      "expect": "an empty list says so; a list the filters emptied says no-match and offers clear",
+      "expect": "an empty list says so (state empty: the none row shows, no clear); a list the filters emptied says no-match and offers clear (state no_match)",
       "must_fail": {
         "name": "mutant:empty-off",
-        "how": "same fixture with features.empty=false: this entry's steps must fail and every other entry must still pass"
+        "how": "the empty/no-match row is never shown (features.empty is always on, so the mutant is the drawing and the script with that row removed): both reads must fail"
       }
     },
     {
@@ -1151,6 +1157,78 @@
       "must_fail": {
         "name": "mutant:search-any-word",
         "how": "match any word: extra rows appear and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.sentinel-words",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "words": "sentinel"
+        },
+        {
+          "do": "read",
+          "what": "chrome_words"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "no-such-row"
+        },
+        {
+          "do": "read",
+          "what": "chrome_words"
+        }
+      ],
+      "expect": "with every word replaced by its sentinel \u00abkey\u00bb, the table's own chrome (toolbar, menus, counts, empty and no-match rows, aria-label, title, placeholder) shows no other letters before or after the script runs: the script spells no word; a missing word key is a startup error (validate), not a default",
+      "must_fail": {
+        "name": "mutant:english-in-script",
+        "how": "a script that writes an English word into the chrome (for example the count as 'N of M'): the read after the clicks must find letters outside a sentinel and fail"
+      }
+    },
+    {
+      "id": "behaviour.over-cap",
+      "kind": "behaviour",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "$comment": "section 11 item 6, decided (b): dev and test raise at render (fail_local / a thrown error); production draws this visible error state, logs and reports degraded. The drive loads the production state.",
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "client_row_cap": 2,
+          "env": "production"
+        },
+        {
+          "do": "read",
+          "what": "error_state",
+          "state": "over_cap"
+        }
+      ],
+      "expect": "a client table with more rows than client_row_cap: in production no row is drawn, the table says the over_cap word (with {n} and {cap} filled) and carries data-dt-error=over_cap; never a truncated or mis-sorted table; in dev and test the render raises",
+      "must_fail": {
+        "name": "mutant:over-cap-truncates",
+        "how": "a guard that draws the first client_row_cap rows instead: the drive finds rows and no error state and fails"
       }
     }
   ]
