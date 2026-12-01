@@ -1,0 +1,167 @@
+{
+  "vector": "url-scheme",
+  "cases": [
+    {
+      "id": "javascript",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "javascript:alert(1)"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "javascript-mixed-case",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "JaVaScRiPt:alert(1)"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "javascript-leading-space",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": " javascript:alert(1)"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "tab-in-scheme",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "java\tscript:alert(1)"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "data",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "data:text/html,<script>alert(1)</script>"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "vbscript",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "vbscript:msgbox(1)"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "mailto",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "mailto:a@b.c"
+      },
+      "expect": {
+        "ok": false
+      },
+      "note": "only relative and http(s) in v1"
+    },
+    {
+      "id": "protocol-relative",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "//evil.example/x"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "backslash-host",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "/\\evil.example/x"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "relative",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "/accounts/12?tab=pocs"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "relative-bare",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "accounts/12"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "query-only",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "?page=2"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "fragment-only",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "#top"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "relative-with-colon-in-query",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "/x?next=a:b"
+      },
+      "expect": {
+        "ok": true
+      },
+      "note": "a colon after the first / ? # is not a scheme"
+    },
+    {
+      "id": "https",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "https://example.com/a?b=c"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "http-upper",
+      "covers": "esc.url-scheme",
+      "input": {
+        "url": "HTTP://example.com/x"
+      },
+      "expect": {
+        "ok": true
+      }
+    }
+  ]
+}

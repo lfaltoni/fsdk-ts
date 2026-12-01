@@ -1,0 +1,30 @@
+{
+  "reason": "At most one chips column per table.",
+  "guard": "semantic:one-chips",
+  "error_contains": "more than one chips column",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "a",
+        "label": "A",
+        "chips": true
+      },
+      {
+        "key": "b",
+        "label": "B",
+        "chips": true
+      }
+    ]
+  }
+}

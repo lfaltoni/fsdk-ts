@@ -1,0 +1,24 @@
+{
+  "reason": "A static table is looks only; interactive switches are refused.",
+  "guard": "schema:/allOf/4",
+  "error_contains": "/features/search",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "mode": "static",
+    "features": {
+      "search": true
+    }
+  }
+}

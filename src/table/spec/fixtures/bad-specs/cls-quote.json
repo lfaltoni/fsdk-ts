@@ -1,0 +1,25 @@
+{
+  "reason": "cls with a quote could close the class attribute.",
+  "guard": "schema:/$defs/column/properties/cls/pattern",
+  "error_contains": "/columns/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "x",
+        "label": "X",
+        "cls": "num\""
+      }
+    ]
+  }
+}

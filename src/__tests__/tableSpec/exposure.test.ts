@@ -6,7 +6,7 @@ const fx = readJson('fixtures/two-tenant.json');
 const rowsFor = (as: string, unscoped = false) => fx.rows.filter((r: any) => unscoped || r.owner === as);
 const facets = (rows: any[]) => {
   const out: Record<string, number> = {};
-  for (const r of rows) out[r.cells.status] = (out[r.cells.status] ?? 0) + 1;
+  for (const r of rows) out[r.cells.status.value] = (out[r.cells.status.value] ?? 0) + 1;
   return out;
 };
 
@@ -74,7 +74,7 @@ describe('fixtures/two-tenant.json (exposure.* rows)', () => {
     expect(h.expect_columns_sent).not.toContain(h.column);
     expect(h.expect_channels_without_column).toEqual(['page', 'json', 'csv', 'facets']);
     expect(h.must_not_contain_values.length).toBeGreaterThan(0);
-    for (const v of h.must_not_contain_values) expect(fx.rows.some((r: any) => String(r.cells[h.column]) === String(v))).toBe(true);
+    for (const v of h.must_not_contain_values) expect(fx.rows.some((r: any) => String(r.cells[h.column].v) === String(v))).toBe(true);
   });
 
   it('exposure.view-replay: a view saved as A, opened as B, shows B rows only', () => {

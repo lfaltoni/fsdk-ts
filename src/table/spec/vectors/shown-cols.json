@@ -1,0 +1,197 @@
+{
+  "vector": "shown-cols",
+  "cases": [
+    {
+      "id": "defaults",
+      "covers": "behaviour.hidden-col-not-searched",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": ""
+      },
+      "expect": [
+        "name",
+        "status",
+        "owner"
+      ],
+      "note": "a hidden_default column is not shown, so the search does not read it"
+    },
+    {
+      "id": "empty-param",
+      "covers": "switch.columns",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": null
+      },
+      "expect": [
+        "name",
+        "status",
+        "owner"
+      ]
+    },
+    {
+      "id": "show-hidden",
+      "covers": "switch.columns",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": "notes"
+      },
+      "expect": [
+        "name",
+        "status",
+        "notes",
+        "owner"
+      ],
+      "note": "key = shown though hidden by default"
+    },
+    {
+      "id": "hide-shown",
+      "covers": "switch.columns",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": "-status"
+      },
+      "expect": [
+        "name",
+        "owner"
+      ],
+      "note": "-key = hidden though shown"
+    },
+    {
+      "id": "first-column-cannot-hide",
+      "covers": "switch.columns",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": "-name"
+      },
+      "expect": [
+        "name",
+        "status",
+        "owner"
+      ]
+    },
+    {
+      "id": "unknown-ignored",
+      "covers": "switch.columns",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": "zzz,-yyy"
+      },
+      "expect": [
+        "name",
+        "status",
+        "owner"
+      ]
+    },
+    {
+      "id": "whitespace-tolerated",
+      "covers": "switch.columns",
+      "input": {
+        "columns": [
+          {
+            "key": "name"
+          },
+          {
+            "key": "status"
+          },
+          {
+            "key": "notes",
+            "hidden_default": true
+          },
+          {
+            "key": "owner"
+          }
+        ],
+        "param": "-status, notes"
+      },
+      "expect": [
+        "name",
+        "notes",
+        "owner"
+      ]
+    }
+  ]
+}

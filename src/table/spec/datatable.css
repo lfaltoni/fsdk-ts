@@ -1,0 +1,106 @@
+/* datatable.css: the shared table's look. Source: the SE dashboard list-view block of app.css, renamed to dt-.
+ * Every colour, space and width is a --dt-* token; each falls back to the host app's own token (--s-1, --c-muted, ...) and then
+ * to SE's light values, so a host that already has the SE token set needs nothing and any other host can set --dt-* alone.
+ * The host also supplies the small classes this look sits on: .input .btn .chip .badge .icon .rec-name (SE's component layer).
+ * Spec-owned file: edit in fsdk-ts src/table/spec/, then run tools/sync_table_spec.py --write (the lock is the drift guard). */
+:root {
+  --dt-s-0: var(--s-0, 2px); --dt-s-1: var(--s-1, 4px); --dt-s-2: var(--s-2, 8px); --dt-s-3: var(--s-3, 12px);
+  --dt-s-4: var(--s-4, 16px); --dt-s-5: var(--s-5, 24px);
+  --dt-t-xs: var(--t-xs, 12.5px); --dt-t-sm: var(--t-sm, 13.5px);
+  --dt-c-bg: var(--c-bg, #e9ebec); --dt-c-surface: var(--c-surface, #f7f8f8); --dt-c-text: var(--c-text, #1a2024);
+  --dt-c-muted: var(--c-muted, #5d666c); --dt-c-line: var(--c-line, #cfd4d7);
+  --dt-c-accent: var(--c-accent, #1f5f86); --dt-c-accent-bg: var(--c-accent-bg, #d9e6ee); --dt-c-backdrop: var(--c-backdrop, rgb(0 0 0 / .45));
+  --dt-bw-hair: var(--bw-hair, 1px); --dt-radius: var(--radius, 4px); --dt-f-display: var(--f-display, system-ui, sans-serif);
+  --dt-w-col-xs: var(--w-col-xs, 4.5rem); --dt-w-col-sm: var(--w-col-sm, 6.5rem); --dt-w-col-md: var(--w-col-md, 9rem);
+  --dt-w-col-lg: var(--w-col-lg, 13rem); --dt-w-menu: var(--w-menu, 15rem); --dt-w-search: var(--w-lv-search, 13rem);
+  --dt-h-appbar: var(--h-appbar, 46px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dt-c-bg: var(--c-bg, #161a1c); --dt-c-surface: var(--c-surface, #1f2427); --dt-c-text: var(--c-text, #e3e7e9);
+    --dt-c-muted: var(--c-muted, #97a1a7); --dt-c-line: var(--c-line, #323a3f);
+    --dt-c-accent: var(--c-accent, #84b6d8); --dt-c-accent-bg: var(--c-accent-bg, #1d3140); --dt-c-backdrop: var(--c-backdrop, rgb(0 0 0 / .6));
+  }
+}
+/* END TOKENS */
+.dt-pop { position: absolute; right: 0; top: calc(100% + var(--dt-s-1)); z-index: 30; min-width: var(--dt-w-menu); margin: 0; padding: var(--dt-s-1) 0;
+  list-style: none; background: var(--dt-c-surface); border: var(--dt-bw-hair) solid var(--dt-c-line); border-radius: var(--dt-radius);
+  box-shadow: 0 6px 20px var(--dt-c-backdrop); }
+/* ------------------------------------------------------------------ list view (ui.list_view, listview.py, static/listview.js)
+   The one table every list page draws, CRM list-view density: a toolbar (search, chips with counts, a select per
+   filterable column, the flag a board window set, "N of M", Clear), a sticky header whose labels sort, one line per
+   row (long cells clipped, the whole text on hover), the row bar for bad / warn, folded groups. compact: a record
+   page's embedded table (tighter, no sticky header). Colours: the tokens only (VIS-01). */
+.dt { margin-top: var(--dt-s-5); }
+.dt [hidden][hidden] { display: none; }                    /* over .chip's and .btn's own display */
+.dt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dt-s-2) var(--dt-s-3); padding-bottom: var(--dt-s-2); }
+.dt-search { position: relative; display: inline-flex; align-items: center; color: var(--dt-c-muted); }
+.dt-search > .icon { position: absolute; left: var(--dt-s-2); pointer-events: none; }
+.dt-search .input { width: var(--dt-w-search); padding: var(--dt-s-1) var(--dt-s-2) var(--dt-s-1) var(--dt-s-5); font-size: var(--dt-t-sm); }
+.dt-chips { gap: var(--dt-s-0); }
+.dt-chips--many { order: 3; flex: 1 1 100%; }   /* many or long values (accounts on /todo): the chips take a second line of their own, the toolbar's own controls stay on the first */
+.dt-bar .dt-select { width: auto; max-width: var(--dt-w-col-md); padding: var(--dt-s-1) var(--dt-s-2); font-size: var(--dt-t-sm); color: var(--dt-c-muted); }
+.dt-bar .dt-select.is-on { color: var(--dt-c-accent); border-color: var(--dt-c-accent); background: var(--dt-c-accent-bg); }   /* filter on */
+.dt-flag .icon { margin-left: var(--dt-s-0); }
+.dt-end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--dt-s-2); }
+.dt-count { font-size: var(--dt-t-xs); color: var(--dt-c-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dt-table { font-size: var(--dt-t-sm); }
+.dt-table th, .dt-table td { white-space: nowrap; }
+.dt-table td { padding: var(--dt-s-1) var(--dt-s-2); vertical-align: middle; }
+.dt-table thead th { padding: var(--dt-s-1) var(--dt-s-2); border-bottom: var(--dt-bw-hair) solid var(--dt-c-line); background: var(--dt-c-bg); }
+.dt-table thead th.num { text-align: right; }
+.dt-sort { display: inline-flex; align-items: center; gap: var(--dt-s-0); border: 0; background: none; padding: 0; font: inherit;
+           color: inherit; cursor: pointer; }
+.dt-sort:hover, .dt-table th[aria-sort="ascending"], .dt-table th[aria-sort="descending"] { color: var(--dt-c-text); }
+.dt-caret { opacity: 0; transition: transform .12s, opacity .12s; }
+.dt-sort:hover .dt-caret, .dt-sort:focus-visible .dt-caret { opacity: .5; transform: rotate(90deg); }
+.dt-table th[aria-sort="ascending"] .dt-caret { opacity: 1; transform: rotate(-90deg); }
+.dt-table th[aria-sort="descending"] .dt-caret { opacity: 1; transform: rotate(90deg); }
+.dt-table .rec-name { display: inline; }
+.dt-table td.clip { max-width: 0; width: 12%; }
+.dt-table td.clip:first-child { min-width: var(--dt-w-col-lg); }   /* a clipped name keeps room to read */
+.dt-table td.wrap { white-space: normal; min-width: var(--dt-w-col-lg); }          /* free text kept whole (cls="wrap"): a to-do item */
+.dt-table td.clip .dt-text, .dt-table td.clip .dt-link, .dt-table td.clip .rec-name { display: block; width: auto; overflow: hidden; text-overflow: ellipsis; }
+.dt-table .dt-w-xs { width: var(--dt-w-col-xs); } .dt-table .dt-w-sm { width: var(--dt-w-col-sm); }
+.dt-table .dt-w-md { width: var(--dt-w-col-md); } .dt-table .dt-w-lg { width: var(--dt-w-col-lg); }
+.dt-table td[data-k] > .badge + .badge, .dt-table td[data-k] > .dt-text + .badge { margin-left: var(--dt-s-1); }
+.dt-group-head th { padding: var(--dt-s-4) var(--dt-s-2) var(--dt-s-1); border-bottom: var(--dt-bw-hair) solid var(--dt-c-line); white-space: normal; }
+.dt-fold { display: inline-flex; align-items: center; gap: var(--dt-s-1); border: 0; background: none; padding: 0; cursor: pointer;
+           font: inherit; font-family: var(--dt-f-display); color: var(--dt-c-text); }
+.dt-fold > .fold-mark { color: var(--dt-c-muted); transition: transform .12s; transform: rotate(90deg); }
+.dt-group.is-folded .fold-mark { transform: none; }
+.dt-group.is-folded tr[data-dt-row] { display: none; }
+.dt-none td { color: var(--dt-c-muted); padding: var(--dt-s-4) var(--dt-s-2); }
+@media (min-width: 761px) {                                 /* the header sticks under the app bar; a scroll box would unstick it */
+  .dt:not(.dt--compact) .dt-wrap { overflow-x: clip; }
+  .dt:not(.dt--compact) .dt-table thead th { position: sticky; top: var(--dt-h-appbar); z-index: 3; }
+}
+.dt-off[class] { display: none; }                          /* a column the Columns menu hides (drawn hidden: no jump) */
+.dt-table td.clip:has(.dt-ptext) { overflow: hidden; text-overflow: ellipsis; }   /* badge + words on one clipped line */
+.dt-ptext { margin-left: var(--dt-s-1); }
+.dt-pacct > .dt-sep { color: var(--dt-c-muted); }   /* "·" before another account the row is in (Contacts) */
+.dt-table .dt-vcard { margin-left: var(--dt-s-1); vertical-align: middle; }   /* a person's vCard button after the name */
+.dt-table a.dt-link--wrap { text-decoration: none; }        /* a linked badge / days / date: the badge is the link */
+.dt-table a.dt-link--wrap:hover .badge, .dt-table a.dt-link--wrap:focus-visible .badge { box-shadow: 0 0 0 var(--dt-bw-hair) currentColor; }
+/* Views and Columns: two small menus after the count (a <details data-menu>: Escape or a click outside closes them) */
+.dt-menu > summary { padding-block: var(--dt-s-1); }
+.dt-pop { padding: var(--dt-s-2) var(--dt-s-3); display: grid; gap: var(--dt-s-2); }
+.dt-pop-note { margin: 0; max-width: var(--dt-w-menu); }
+.dt-sec { display: grid; gap: var(--dt-s-2); }
+.dt-sec + .dt-sec { border-top: var(--dt-bw-hair) solid var(--dt-c-line); padding-top: var(--dt-s-2); }
+.dt-pop-h { margin: 0; font-size: var(--dt-t-xs); font-weight: 600; color: var(--dt-c-muted); text-transform: none; }
+.dt-cols { gap: var(--dt-s-0); max-height: 50vh; overflow-y: auto; }
+.dt-pop { min-width: var(--dt-w-menu); }
+.dt-col { display: flex; align-items: center; gap: var(--dt-s-2); padding: var(--dt-s-1) 0; font-size: var(--dt-t-sm); cursor: pointer; white-space: nowrap; }
+.dt-views { gap: var(--dt-s-1); }
+.dt-view { display: inline-flex; align-items: center; }
+.dt-save { display: flex; gap: var(--dt-s-2); }
+.dt-save .input { padding: var(--dt-s-1) var(--dt-s-2); font-size: var(--dt-t-sm); min-width: 0; }
+.dt-save .btn { white-space: nowrap; }
+@media (max-width: 700px) {
+  .dt-search, .dt-search .input { width: 100%; }
+  .dt-bar { position: relative; }
+  .dt-end { margin-left: 0; flex-wrap: wrap; }
+  .dt-end .dt-menu { position: static; }                    /* the menus open across the toolbar's width */
+  .dt-end .dt-pop { left: 0; right: 0; min-width: 0; }
+}

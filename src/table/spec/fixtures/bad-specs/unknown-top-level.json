@@ -1,0 +1,21 @@
+{
+  "reason": "Unknown top-level key.",
+  "guard": "schema:/additionalProperties",
+  "error_contains": "/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "colour": "red"
+  }
+}

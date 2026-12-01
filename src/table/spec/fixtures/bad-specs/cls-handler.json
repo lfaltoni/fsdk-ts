@@ -1,0 +1,25 @@
+{
+  "reason": "cls carrying an event handler attempt (spaces plus quote and onclick).",
+  "guard": "schema:/$defs/column/properties/cls/pattern",
+  "error_contains": "/columns/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "x",
+        "label": "X",
+        "cls": "a\" onclick=\"alert(1)"
+      }
+    ]
+  }
+}

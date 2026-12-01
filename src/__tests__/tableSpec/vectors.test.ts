@@ -75,13 +75,13 @@ describe('vectors checked for content (no shipped implementation to run yet; WP5
     for (const n of ['defaults', 'show-hidden', 'hide-shown', 'first-column-cannot-hide', 'unknown-ignored', 'empty-param']) expect(ids('shown-cols')).toContain(n);
   });
   it('url-state: stale sort ignored, foreign params kept, two tables with prefixes, page dropped on sort', () => {
-    for (const n of ['parse-sort-desc', 'parse-stale-sort-ignored', 'parse-filter-and-chip', 'parse-prefixed-table', 'parse-cols-order-group-page-size',
+    for (const n of ['parse-sort-desc', 'parse-stale-sort-ignored', 'parse-filter-and-chip', 'parse-prefixed-table', 'parse-all-params',
       'write-keeps-foreign', 'write-keeps-repeated-foreign', 'write-replaces-own', 'write-other-table-untouched', 'write-sort-drops-page', 'write-defaults-omitted', 'parse-size-not-listed-ignored'])
       expect(ids('url-state'), n).toContain(n);
   });
   it('url-state: only the table\'s own params are rewritten', () => {
     const w = cases('url-state').find((c) => c.id === 'write-other-table-untouched');
     expect(w.input.search).toContain('b.sort=');
-    expect(w.expect).toContain('b.sort=');
+    expect(w.expect.search).toContain('b.sort=');
   });
 });

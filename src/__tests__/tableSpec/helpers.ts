@@ -21,7 +21,7 @@ export const TABLE_ID = 'https://fsdk.invalid/table/column-spec.schema.json';
 export const WORDS_ID = 'https://fsdk.invalid/table/words.schema.json';
 
 export function makeAjv(schema?: any): Ajv2020 {
-  const ajv = new Ajv2020({ strict: true, allErrors: true });
+  const ajv = new Ajv2020({ strict: true, allowUnionTypes: true, allErrors: true });
   ajv.addSchema(readJson('words.schema.json'));
   ajv.addSchema(schema ?? readJson('column-spec.schema.json'));
   return ajv;
@@ -67,7 +67,7 @@ export function semanticErrors(spec: any, disable: string[] = []): string[] {
   if (on('page-size-listed')) {
     const sizes: number[] = spec?.page_sizes ?? [25, 50, 100];
     const size = spec?.page_size ?? 25;
-    if (!sizes.includes(size)) out.push('/page_size: not one of page_sizes');
+    if (Number.isInteger(size) && size >= 1 && !sizes.includes(size)) out.push('/page_size: not one of page_sizes');
   }
   if (on('row-group-known') && Array.isArray(spec?.groups)) {
     const gk = spec.groups.map((g: any) => g?.key);

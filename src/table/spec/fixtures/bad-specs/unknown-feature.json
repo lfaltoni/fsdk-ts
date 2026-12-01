@@ -1,0 +1,23 @@
+{
+  "reason": "Unknown feature switch (a typo would silently do nothing).",
+  "guard": "schema:/$defs/features/additionalProperties",
+  "error_contains": "/features",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "features": {
+      "serch": true
+    }
+  }
+}

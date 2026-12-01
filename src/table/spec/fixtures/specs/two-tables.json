@@ -1,0 +1,19 @@
+{
+  "id": "b",
+  "columns": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "link",
+      "locked": true
+    },
+    {
+      "key": "owner",
+      "label": "Owner",
+      "filterable": true
+    }
+  ],
+  "features": {
+    "preset": "full"
+  }
+}

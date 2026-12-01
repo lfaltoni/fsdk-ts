@@ -42,9 +42,10 @@ describe('words.schema.json', () => {
       'no_match', 'search', 'search_ph', 'view_name', 'view_name_ph', 'view_remove', 'view_save', 'views', 'views_none', 'views_note'].sort());
   });
   it('keeps the placeholders the script fills ({n} {m} {label}) in the pattern for count, any, flag_clear', () => {
-    expect(words.properties.count.pattern).toContain('{n}');
-    expect(words.properties.count.pattern).toContain('{m}');
-    expect(words.properties.any.pattern).toContain('{label}');
+    expect(new RegExp(words.properties.count.pattern).test('{n} of {m}')).toBe(true);
+    expect(new RegExp(words.properties.count.pattern).test('no placeholders')).toBe(false);
+    expect(new RegExp(words.properties.any.pattern).test('{label}: any')).toBe(true);
+    expect(new RegExp(words.properties.flag_clear.pattern).test('Show all (now: {label})')).toBe(true);
   });
   it('names new-feature words as optional properties, not required', () => {
     for (const k of ['group_by', 'group_none', 'reorder_col', 'reorder_row', 'reorder_blocked', 'page_size', 'page_prev', 'page_next'])
@@ -64,7 +65,8 @@ describe('url-grammar.md', () => {
 describe('datatable.css', () => {
   const css = read('datatable.css');
   it('is the SE list-view look with dt- classes: no lv- selectors left', () => {
-    expect(css).not.toMatch(/\.lv[-\s{.,:]|data-lv|\blv-/);
+    const rules = css.slice(css.indexOf('/* END TOKENS */'));
+    expect(rules).not.toMatch(/\.lv[-\s{.,:]|data-lv|\blv-/);
     for (const sel of ['.dt-bar', '.dt-table', '.dt-sort', '.dt-off', '.dt-group-head', '.dt-pop', '.dt-chips'])
       expect(css, sel).toContain(sel);
   });

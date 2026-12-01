@@ -1,0 +1,8 @@
+{
+  "columns": [
+    {
+      "key": "name",
+      "label": "Name"
+    }
+  ]
+}

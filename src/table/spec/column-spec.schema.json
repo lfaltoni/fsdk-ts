@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsdk.invalid/table/column-spec.schema.json",
+  "title": "Table spec",
+  "description": "One table: its columns, mode and feature switches. Read by both halves (fsdk-ts and foundation-sdk). snake_case on purpose: Python reads it too. Cross-field rules a schema cannot state (duplicate column keys, one chips column, default_sort.key is a column, group needs a groupable column, page_size is listed, duplicate group keys) are in the shape checks of each half; fixtures/bad-specs says which guard rejects what. Reserved for later: column type media, group in server mode.",
+  "type": "object",
+  "required": ["columns"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_-]*$", "default": "", "description": "also the URL prefix: '' for a page's only table, '<id>.' for a second one" },
+    "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/column" } },
+    "mode": { "enum": ["client", "server", "static"], "default": "client" },
+    "row_key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$", "description": "required for reorder_rows, saved ordering and TanStack getRowId" },
+    "features": { "$ref": "#/$defs/features" },
+    "default_sort": {
+      "type": "object", "required": ["key", "dir"], "additionalProperties": false,
+      "properties": { "key": { "type": "string" }, "dir": { "enum": ["asc", "desc"] } }
+    },
+    "page_size": { "type": "integer", "minimum": 1, "maximum": 500, "default": 25 },
+    "page_sizes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 500 }, "default": [25, 50, 100], "description": "the only sizes a ?size= may ask for; anything else falls back to page_size (exposure.page-bounds)" },
+    "client_row_cap": { "type": "integer", "minimum": 1, "default": 1000, "description": "a client table over this is refused (over_cap, section 11 item 6)" },
+    "csv_formula_chars": { "type": "string", "minLength": 1, "maxLength": 16, "default": "=+-@\t\r", "description": "characters that get a leading apostrophe in CSV cells" },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["key", "label"], "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+          "label": { "type": "string" },
+          "summary": { "type": "string" },
+          "fold": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["key", "label"], "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+          "label": { "type": "string" },
+          "tip": { "type": "string" }
+        }
+      }
+    },
+    "variant": { "enum": ["", "compact"], "default": "" },
+    "words": { "$ref": "https://fsdk.invalid/table/words.schema.json" }
+  },
+  "allOf": [
+    {
+      "$comment": "guard: a row-reorder event carries ids, so it needs row_key",
+      "if": { "required": ["features"], "properties": { "features": { "type": "object", "required": ["reorder_rows"], "properties": { "reorder_rows": { "const": true } } } } },
+      "then": { "required": ["row_key"], "properties": { "row_key": true } }
+    },
+    {
+      "$comment": "guard: server mode needs a default order (an unknown sort falls back to it)",
+      "if": { "required": ["mode"], "properties": { "mode": { "const": "server" } } },
+      "then": { "required": ["default_sort"], "properties": { "default_sort": true } }
+    },
+    {
+      "$comment": "guard: v1 has no server-side group-by (section 3)",
+      "if": { "required": ["mode"], "properties": { "mode": { "const": "server" } } },
+      "then": { "properties": { "features": { "type": "object", "properties": { "group": { "not": { "const": true } } } } } }
+    },
+    {
+      "$comment": "guard: a saved view is a URL state",
+      "if": { "required": ["features"], "properties": { "features": { "type": "object", "required": ["views"], "properties": { "views": { "const": true } } } } },
+      "then": { "properties": { "features": { "type": "object", "properties": { "url_state": { "not": { "const": false } } } } } }
+    },
+    {
+      "$comment": "guard: a static table is looks only",
+      "if": { "required": ["mode"], "properties": { "mode": { "const": "static" } } },
+      "then": { "properties": { "features": { "type": "object", "properties": {
+        "sort": { "not": { "const": true } }, "search": { "not": { "const": true } }, "filters": { "not": { "const": true } },
+        "chips": { "not": { "const": true } }, "columns": { "not": { "const": true } }, "reorder_cols": { "not": { "const": true } },
+        "reorder_rows": { "not": { "const": true } }, "group": { "not": { "const": true } }, "csv": { "not": { "const": true } },
+        "views": { "not": { "const": true } }, "url_state": { "not": { "const": true } }, "paging": { "not": { "const": true } }
+      } } } }
+    }
+  ],
+  "$defs": {
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A switch is false unless the preset or the spec sets it, except sort (true).",
+      "properties": {
+        "preset": { "enum": ["full", "compact", "static"] },
+        "sort": { "type": "boolean" }, "search": { "type": "boolean" }, "filters": { "type": "boolean" }, "chips": { "type": "boolean" },
+        "columns": { "type": "boolean" }, "reorder_cols": { "type": "boolean" }, "reorder_rows": { "type": "boolean" },
+        "group": { "type": "boolean" }, "csv": { "type": "boolean" }, "views": { "type": "boolean" },
+        "url_state": { "type": "boolean" }, "paging": { "type": "boolean" }, "empty": { "type": "boolean" }
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": ["key", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "not": { "enum": ["q", "sort", "dir", "flag", "cols", "order", "group", "page", "size", "csv"] },
+          "description": "cell key and URL filter param. The pattern keeps it out of selectors, quotes and the '.' that separates a table prefix; the reserved names are the URL grammar's own."
+        },
+        "label": { "type": "string" },
+        "type": { "enum": ["text", "link", "badge", "date", "days", "count", "custom"], "default": "text", "description": "media is reserved, not accepted" },
+        "renderer": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "description": "the named renderer of a custom column" },
+        "sortable": { "type": "boolean", "default": true },
+        "sort_key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$", "description": "server mode: the whitelist name; the app maps it to column(s)" },
+        "first_dir": { "enum": ["asc", "desc"], "default": "asc" },
+        "filterable": { "type": "boolean", "default": false },
+        "chips": { "type": "boolean", "default": false, "description": "this column's values are the quick-filter chips; at most one per table; implies filterable" },
+        "searchable": { "type": "boolean", "default": true },
+        "groupable": { "type": "boolean", "default": false },
+        "hidden_default": { "type": "boolean", "default": false, "description": "presentation only, not access control (a column a role may not see is never sent)" },
+        "locked": { "type": "boolean", "description": "cannot be hidden or moved; default: the first column" },
+        "reorderable": { "type": "boolean", "default": true },
+        "csv": { "type": "boolean", "default": true },
+        "width": { "enum": ["xs", "sm", "md", "lg"] },
+        "align": { "enum": ["start", "end"] },
+        "hide_below": { "enum": ["sm"] },
+        "clip": { "type": "boolean", "default": false },
+        "tip": { "type": "string" },
+        "cls": { "type": "string", "pattern": "^[a-z0-9 _-]*$", "description": "extra td class; only [a-z0-9 _-] (esc.cls-charset)" }
+      },
+      "allOf": [
+        { "$comment": "guard: a custom column names its renderer", "if": { "required": ["type"], "properties": { "type": { "const": "custom" } } }, "then": { "required": ["renderer"], "properties": { "renderer": true } } }
+      ]
+    },
+    "cell": {
+      "type": "object",
+      "description": "{v, sort, f, fs?, label?, url?, tip?} plus type-specific fields (kind, value, text, tone, n, parts, due). url must be relative or http(s) (esc.url-scheme).",
+      "properties": {
+        "v": { "type": ["string", "number", "boolean", "null"] },
+        "sort": { "type": ["string", "number"] },
+        "f": { "type": "string" },
+        "fs": { "type": "array", "items": { "type": "string" } },
+        "label": { "type": "string" },
+        "tip": { "type": "string" },
+        "url": {
+          "type": "string",
+          "pattern": "^(?!//)(?:[hH][tT][tT][pP][sS]?://[^\\s\\\\]*|[^:/?#\\s\\\\]*(?:[/?#][^\\s\\\\]*)?)$",
+          "description": "relative (no scheme, not //host, no backslash, no whitespace) or http(s)"
+        }
+      }
+    }
+  }
+}

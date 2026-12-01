@@ -1,0 +1,154 @@
+{
+  "vector": "option-order",
+  "cases": [
+    {
+      "id": "badge-ui-order",
+      "covers": "switch.chips",
+      "input": {
+        "column_type": "badge",
+        "badge_order": {
+          "status": [
+            "planned",
+            "running",
+            "ended"
+          ]
+        },
+        "options": [
+          {
+            "value": "ended",
+            "n": 9,
+            "label": "Ended",
+            "kind": "status"
+          },
+          {
+            "value": "planned",
+            "n": 1,
+            "label": "Planned",
+            "kind": "status"
+          },
+          {
+            "value": "running",
+            "n": 3,
+            "label": "Running",
+            "kind": "status"
+          }
+        ]
+      },
+      "expect": [
+        "planned",
+        "running",
+        "ended"
+      ],
+      "note": "the order the workflow runs, not by count"
+    },
+    {
+      "id": "badge-unknown-after",
+      "covers": "switch.filters",
+      "input": {
+        "column_type": "badge",
+        "badge_order": {
+          "status": [
+            "planned",
+            "running",
+            "ended"
+          ]
+        },
+        "options": [
+          {
+            "value": "on_hold",
+            "n": 8,
+            "label": "On hold",
+            "kind": "status"
+          },
+          {
+            "value": "running",
+            "n": 1,
+            "label": "Running",
+            "kind": "status"
+          }
+        ]
+      },
+      "expect": [
+        "running",
+        "on_hold"
+      ],
+      "note": "values ui.yaml does not name come after the named ones"
+    },
+    {
+      "id": "badge-unknown-by-count",
+      "covers": "switch.filters",
+      "input": {
+        "column_type": "badge",
+        "badge_order": {
+          "status": [
+            "planned",
+            "running",
+            "ended"
+          ]
+        },
+        "options": [
+          {
+            "value": "zzz",
+            "n": 1,
+            "label": "Zzz",
+            "kind": "status"
+          },
+          {
+            "value": "aaa",
+            "n": 5,
+            "label": "Aaa",
+            "kind": "status"
+          },
+          {
+            "value": "planned",
+            "n": 1,
+            "label": "Planned",
+            "kind": "status"
+          }
+        ]
+      },
+      "expect": [
+        "planned",
+        "aaa",
+        "zzz"
+      ]
+    },
+    {
+      "id": "text-by-count-then-label",
+      "covers": "switch.filters",
+      "input": {
+        "column_type": "text",
+        "badge_order": {
+          "status": [
+            "planned",
+            "running",
+            "ended"
+          ]
+        },
+        "options": [
+          {
+            "value": "b",
+            "n": 2,
+            "label": "Beta"
+          },
+          {
+            "value": "a",
+            "n": 2,
+            "label": "Alpha"
+          },
+          {
+            "value": "c",
+            "n": 7,
+            "label": "Gamma"
+          }
+        ]
+      },
+      "expect": [
+        "c",
+        "a",
+        "b"
+      ],
+      "note": "any other column: most first, then by label"
+    }
+  ]
+}

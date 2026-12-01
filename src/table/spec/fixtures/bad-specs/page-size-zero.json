@@ -1,0 +1,21 @@
+{
+  "reason": "page_size is at least 1.",
+  "guard": "schema:/properties/page_size/minimum",
+  "error_contains": "/page_size",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "page_size": 0
+  }
+}

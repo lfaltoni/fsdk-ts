@@ -1,0 +1,235 @@
+{
+  "$comment": "Rows for the client-mode drives. expect holds what a correct table shows; the sort strings follow vectors/normalize-cell.json.",
+  "table": {
+    "id": "",
+    "mode": "client",
+    "row_key": "id",
+    "features": {
+      "preset": "full",
+      "reorder_rows": true,
+      "group": true,
+      "paging": true,
+      "csv": true,
+      "views": true,
+      "url_state": true,
+      "reorder_cols": true
+    },
+    "page_size": 25,
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link",
+        "locked": true
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "chips": true,
+        "groupable": true
+      },
+      {
+        "key": "owner",
+        "label": "Owner",
+        "filterable": true
+      },
+      {
+        "key": "joined",
+        "label": "Joined",
+        "type": "date",
+        "first_dir": "desc"
+      },
+      {
+        "key": "bookings",
+        "label": "Bookings",
+        "type": "count",
+        "first_dir": "desc"
+      },
+      {
+        "key": "notes",
+        "label": "Notes",
+        "hidden_default": true
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "r1",
+      "cells": {
+        "name": {
+          "v": "Acme Corp",
+          "url": "/r/r1"
+        },
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "owner": "ann",
+        "joined": {
+          "v": "2026-01-05"
+        },
+        "bookings": {
+          "v": 9
+        },
+        "notes": "secret-note"
+      }
+    },
+    {
+      "id": "r2",
+      "cells": {
+        "name": {
+          "v": "Beta Ltd",
+          "url": "/r/r2"
+        },
+        "status": {
+          "kind": "status",
+          "value": "closed"
+        },
+        "owner": "bob",
+        "joined": {
+          "v": "2026-03-04"
+        },
+        "bookings": {
+          "v": 10
+        },
+        "notes": ""
+      }
+    },
+    {
+      "id": "r3",
+      "cells": {
+        "name": {
+          "v": "Gamma 50% off",
+          "url": "/r/r3"
+        },
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "owner": "ann",
+        "joined": {
+          "v": ""
+        },
+        "bookings": {
+          "v": 100
+        },
+        "notes": ""
+      }
+    },
+    {
+      "id": "r4",
+      "cells": {
+        "name": {
+          "v": "Delta_x",
+          "url": "/r/r4"
+        },
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "owner": "cyd",
+        "joined": {
+          "v": "2026-02-02T10:00:00Z"
+        },
+        "bookings": {
+          "v": 2
+        },
+        "notes": ""
+      }
+    },
+    {
+      "id": "r5",
+      "cells": {
+        "name": {
+          "v": "=SUM(1,2)",
+          "url": "/r/r5"
+        },
+        "status": {
+          "kind": "status",
+          "value": "closed"
+        },
+        "owner": "bob",
+        "joined": {
+          "v": ""
+        },
+        "bookings": {
+          "v": null
+        },
+        "notes": ""
+      }
+    }
+  ],
+  "expect": {
+    "order": {
+      "bookings": {
+        "asc": [
+          "r4",
+          "r1",
+          "r2",
+          "r3",
+          "r5"
+        ],
+        "desc": [
+          "r3",
+          "r2",
+          "r1",
+          "r4",
+          "r5"
+        ]
+      },
+      "joined": {
+        "asc": [
+          "r1",
+          "r4",
+          "r2",
+          "r3",
+          "r5"
+        ],
+        "desc": [
+          "r2",
+          "r4",
+          "r1",
+          "r3",
+          "r5"
+        ]
+      }
+    },
+    "search": {
+      "acme ann": [
+        "r1"
+      ],
+      "ann": [
+        "r1",
+        "r3"
+      ],
+      "50%": [
+        "r3"
+      ],
+      "secret-note": [],
+      "secret-note (notes column shown)": [
+        "r1"
+      ]
+    },
+    "chip_counts": {
+      "status": {
+        "open": 3,
+        "closed": 2
+      }
+    },
+    "csv_for_search_acme": [
+      "r1"
+    ],
+    "group_by_status": {
+      "open": [
+        "r1",
+        "r3",
+        "r4"
+      ],
+      "closed": [
+        "r2",
+        "r5"
+      ]
+    }
+  }
+}

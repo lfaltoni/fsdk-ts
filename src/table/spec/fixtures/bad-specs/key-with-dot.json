@@ -1,0 +1,24 @@
+{
+  "reason": "A '.' in a column key collides with the table prefix separator (<id>.<key>).",
+  "guard": "schema:/$defs/column/properties/key/pattern",
+  "error_contains": "/columns/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "a.b",
+        "label": "A"
+      }
+    ]
+  }
+}
