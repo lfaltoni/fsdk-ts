@@ -357,6 +357,9 @@ await updateProfile({ ...profile, bio, phone })
 
 Server-side table hooks powered by [TanStack Table](https://tanstack.com/table) (peer dependency, optional).
 
+Import them from the subpath: `import { useServerTable, useAuditTable } from 'fsdk-ts/table'`. The main
+barrel (`'fsdk-ts'`) does not re-export the table module, so apps without TanStack can import `'fsdk-ts'`.
+
 **Architecture:**
 
 ```
@@ -430,7 +433,8 @@ Follow the `useAuditTable` pattern:
 
 - **Page numbers are 1-based** in `ServerTableFetchParams` — the hook converts from TanStack's 0-based `pageIndex` internally. Domain adapters receive natural page numbers.
 - **Filters are a plain `Record<string, unknown>`** — simpler than TanStack's `ColumnFiltersState` and matches how backend APIs accept filter params.
-- **`@tanstack/react-table` is an optional peer dep** — consumers that don't use table hooks don't need it installed.
+- **`@tanstack/react-table` is an optional peer dep** — consumers that don't use table hooks don't need it installed
+  (true since the main barrel stopped re-exporting `./table`; before that, `import 'fsdk-ts'` required it).
 - **Stale request protection** via `useRef` counter — prevents race conditions when pagination/filters change rapidly.
 - **`fetchFn` is stored in a ref** — prevents infinite re-fetch loops when the function reference changes.
 
