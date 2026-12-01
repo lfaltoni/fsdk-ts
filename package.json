@@ -43,8 +43,8 @@
     "build:esm": "tsc --build tsconfig.json",
     "dev": "tsc --watch",
     "clean": "rm -rf dist",
-    "test": "vitest run",
-    "test:ci": "vitest run --maxWorkers=2",
+    "test": "bash tools/heavy.sh 'fsdk-ts: npm test' -- vitest run",
+    "test:ci": "bash tools/heavy.sh 'fsdk-ts: npm run test:ci' -- vitest run --maxWorkers=2",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "keywords": [
