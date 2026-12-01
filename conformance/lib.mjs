@@ -38,10 +38,21 @@ export function sortDirAfter(n, firstDir = 'asc') {
 
 // ---- the plan ---------------------------------------------------------------------------------------------------------
 const stripPrefix = (t) => String(t || '').replace(/^[a-z0-9_-]+:/, '');
-// The switches an entry's steps drive (a switch-off mutant may break exactly these entries).
-export function switchesOf(entry) {
+const GRAMMAR_SWITCH = { q: 'search', sort: 'sort', cols: 'columns', order: 'reorder_cols', group: 'group', page: 'paging', size: 'paging' };
+// The switches an entry's steps drive (a switch-off mutant may break exactly these entries), including the state its load
+// URL names: a grammar param (sort=, q=, cols= ...) or a column filter (chips or select; columnsOf(fixture) says which).
+export function switchesOf(entry, columnsOf = null) {
   const out = new Set();
   for (const s of entry.steps || []) {
+    if (s.do === 'load' && s.url) {
+      const cols = columnsOf && s.fixture ? columnsOf(s.fixture) : [];
+      for (const [k] of new URLSearchParams(s.url)) {
+        const c = cols.find((x) => x.key === k);
+        if (GRAMMAR_SWITCH[k]) out.add(GRAMMAR_SWITCH[k]);
+        else if (c && c.chips) out.add('chips');
+        else if (c && c.filterable) out.add('filters');
+      }
+    }
     const t = stripPrefix(s.target);
     if (s.do === 'click' && t.startsWith('th[')) out.add('sort');
     else if (s.do === 'click' && t.startsWith('chip[')) out.add('chips');
@@ -57,6 +68,7 @@ export function switchesOf(entry) {
     if (s.do === 'reload' || (s.do === 'read' && (s.what === 'url' || s.what === 'url_param')) || (s.do === 'load' && s.url)) out.add('url_state');
     if (s.do === 'read' && s.what === 'empty_state') out.add('empty');
     if (s.do === 'read' && s.what === 'csv') out.add('csv');
+    if (s.do === 'read' && s.what === 'chip_counts') out.add('chips');
   }
   return out;
 }
@@ -83,7 +95,7 @@ export function planRun(entries, caps) {
 // Which mutants to run and what each must do. A mutant the harness neither offers nor excuses (mutant_na, with a reason)
 // is an error: an entry without a failing mutant is a blind drive. 'no-script' (the global mutant: a script that does
 // nothing) must fail every runnable entry that interacts with the page.
-export function mutantPlan(entries, plan, caps) {
+export function mutantPlan(entries, plan, caps, columnsOf = null) {
   const runnable = entries.filter((e) => plan.items.find((i) => i.id === e.id)?.status === 'run');
   const offered = new Set(caps.mutants || []), na = caps.mutant_na || {}, errors = [], mutants = [], excused = [];
   const groups = new Map();
@@ -97,7 +109,7 @@ export function mutantPlan(entries, plan, caps) {
     if (!offered.has(m)) { errors.push(`mutant ${m} (${ids.join(', ')}) is not offered by the harness: a blind drive`); continue; }
     const sw = m.endsWith('-off') ? m.slice(0, -4) : null;
     const mustPass = sw && SWITCHES.includes(sw)
-      ? runnable.filter((e) => !ids.includes(e.id) && !switchesOf(e).has(sw)).map((e) => e.id) : [];
+      ? runnable.filter((e) => !ids.includes(e.id) && !switchesOf(e, columnsOf).has(sw)).map((e) => e.id) : [];
     mutants.push({ mutant: m, mustFail: ids, mustPass });
   }
   if (offered.has('no-script')) mutants.push({ mutant: 'no-script', mustFail: runnable.filter(hasInteraction).map((e) => e.id), mustPass: [] });

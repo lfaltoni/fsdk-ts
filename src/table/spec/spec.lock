@@ -1,12 +1,12 @@
 {
   "spec_version": "1.1.0",
-  "sha256": "cde8d3fb78fe415d0ce206b6877e851ffa0b500efb7a574cf64eb5730e189d34",
+  "sha256": "041362deac70972037187bc51598e67ebdcbd242a135c110f29d92c2f85f1895",
   "files": {
     "README.md": "6df47496552a7198f1020d853f73027072e7c4669f13e685d27fbdb94445dc0b",
     "VERSION": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
     "column-spec.schema.json": "e295a62855161e512f921c9c030dacc168b020c274c0322facb2dc4d5fcfbf54",
     "datatable.css": "ec49bae5767be702fb02ca95361deff388c91463ce88fb58141c7bc0738f549e",
-    "features.json": "18891bbc08fad0a310ab7b1fde82ca99c28ad01402864c14e300c86c932e53b7",
+    "features.json": "234bf46e9227f74366827ebaeb6a7d614abd4d8f32572c9e05bba33dafcd0d14",
     "fixtures/bad-specs/bad-first-dir.json": "a0fe109a749becd6d7e3026c29d26ef76315cc6d7b281ca4ca027037fcfb935d",
     "fixtures/bad-specs/bad-mode.json": "d9e9062718200b6c71e25a755158a1e98480c51b1d1ec76384184bcb2658b13d",
     "fixtures/bad-specs/cls-handler.json": "a1a2f5f7530ed8be31a3596803b66c7732e59f0ae9806d684357f968c036d3bc",

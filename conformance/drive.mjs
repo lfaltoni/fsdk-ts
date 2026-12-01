@@ -133,6 +133,10 @@ async function runEntry(browser, entry, ctx0) {
         } else if (t.kind === 'chip') {
           await page.click(`${root} [data-dt-chip="${t.value}"]`);
           c.state.filters[t.key] = t.value; c.changes.push([t.prefix + t.key, t.value]);
+        } else if (t.kind === 'clear') {
+          await page.click(`${root} .dt-bar [data-dt-clear]`);
+          await sleep(50);
+          c.state = { q: '', filters: {} };
         } else if (t.kind === 'csv') {
           await openMenu(page, root);
           await page.click(`${root} [data-dt-csv]`);
@@ -188,6 +192,7 @@ async function runEntry(browser, entry, ctx0) {
         const missed = fx.filter((f) => spawnSync('python3', [scanner, join(bad, f)]).status !== 1);
         check(`${tag} the scanner reports every must-fail fixture`, !missed.length, missed.join(', '));
       } else if (s.do === 'csv_cell') {
+        if (!c.fixture) { c.fixture = spec.json('fixtures/rows-basic.json'); await goto({ fixture: 'fixtures/rows-basic.json' }); }   // the script needs a page
         const cases = spec.json(`vectors/${s.vector}.json`).cases;
         const got = await page.evaluate((cs) => cs.map((x) => window.DataTable.csvCell(x.input.text)), cases);
         const bad = cases.filter((x, i) => got[i] !== x.expect).map((x, i) => `${x.id}: ${JSON.stringify(got[cases.indexOf(x)])}`);
@@ -233,10 +238,12 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     const shown = rows.filter((r) => !r.hidden).map((r) => r.id);
     const want = expectedVisible(rows, c.state);
     check(`${tag} visible rows follow the state ${JSON.stringify(c.state)}`, JSON.stringify(shown) === JSON.stringify(want), `${shown} vs ${want}`);
+    const active = Object.values(c.state.filters).filter(Boolean).length;   // '' is "All" / "any": no filter
     const truth = c.fixture.expect?.search?.[c.state.q];
-    if (truth && !Object.keys(c.state.filters).length)
+    if (truth && !active)
       check(`${tag} search "${c.state.q}" is the fixture's answer`, JSON.stringify([...shown].sort()) === JSON.stringify([...truth].sort()), `${shown} vs ${truth}`);
-    if (Object.keys(c.state.filters).length) check(`${tag} the filter keeps some rows`, shown.length > 0 && shown.length < rows.length, shown.join(','));
+    if (active) check(`${tag} the filter keeps some rows`, shown.length > 0 && shown.length < rows.length, shown.join(','));
+    else if (!c.state.q) check(`${tag} no filter: every row shows`, shown.length === rows.length, `${shown.length} of ${rows.length}`);
   } else if (what === 'chip_counts') {
     const chips = await page.$$eval(`${root} [data-dt-chip]`, (bs) => bs.map((b) => [b.dataset.dtChip, Number((b.querySelector('b') || {}).textContent), b.classList.contains('on')]));
     const key = await page.$eval(`${root} .dt-chips`, (d) => d.dataset.dtKey);
@@ -376,6 +383,11 @@ async function read(page, s, c, check, { tag, caps, spec, dialogs }) {
     const data = [...(c.fixture.table?.columns || []).map((x) => x.label), ...r.cells];
     const left = chromeLeftovers(r.out, data);
     check(`${tag} the chrome shows only the app's words`, !left.length, `${left.join(' ')} in ${JSON.stringify(r.out).slice(0, 400)}`);
+    // Not vacuous: after the steps changed the state, the count must show it (a script that never ran spells no English
+    // either, so the global no-script mutant has to fail here).
+    const rows = await page.evaluate(ROWS, root), want = expectedVisible(rows, c.state).length;
+    const nums = ((await page.$eval(`${root} [data-dt-count]`, (el) => el.textContent)).match(/\d+/g) || []).map(Number);
+    check(`${tag} the count follows the state`, nums.length === 2 && nums[0] === want && nums[1] === rows.length, `${nums} vs ${want} of ${rows.length}`);
   } else if (what === 'sort_state') {
     const st = await page.evaluate((root) => window.DataTable && window.DataTable.state(document.querySelector(root)), root);
     const aria = await page.$$eval(`${root} thead th[aria-sort]`, (ths) => ths.map((t) => t.getAttribute('aria-sort')).filter((a) => a !== 'none'));
@@ -414,7 +426,7 @@ export async function drive(o) {
   const entries = spec.features.entries.filter((e) => !o.only || o.only.includes(e.id));
   const plan = planRun(entries, caps);
   const capsM = { ...caps, mutants: [...(caps.mutants || []), ...RUNNER_MUTANTS] };
-  const mplan = mutantPlan(entries, plan, capsM);
+  const mplan = mutantPlan(entries, plan, capsM, (fx) => spec.json(fx).table?.columns || []);
   const planErrors = [...plan.errors, ...(o.mutants ? mplan.errors : [])];
   if (planErrors.length) { out.failures.push(...planErrors); return { out, code: 2 }; }
   const chrome = findChrome(), puppeteer = loadPuppeteer();

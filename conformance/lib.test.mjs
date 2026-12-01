@@ -16,7 +16,7 @@ const CAPS = {
   mutants: ['sort-off', 'search-off', 'filters-off', 'chips-off', 'columns-off', 'csv-off', 'views-off', 'url_state-off', 'empty-off',
     'no-script', 'autoescape-off', 'url-scheme-allow-all', 'cls-charset-off', 'innerhtml-fixture', 'csv-guard-off', 'unscoped',
     'hidden-col-sent', 'sort-as-text', 'empty-first', 'stale-sort-applied', 'search-all-columns', 'foreign-dropped', 'prefix-ignored',
-    'search-any-word', 'english-in-script', 'over-cap-truncates'],
+    'search-any-word', 'english-in-script', 'over-cap-truncates', 'reset-keeps-empty-filter', 'odd-sort-throws'],
   mutant_na: { 'view-carries-scope': 'client page holds one scope; WP8 builds the server-mode mutant' },
 };
 
@@ -42,6 +42,13 @@ describe('plan', () => {
     expect([...switchesOf(byId.get('switch.views'))].sort()).toEqual(['search', 'url_state', 'views']);
     expect([...switchesOf(byId.get('switch.sort'))]).toEqual(['sort']);
     expect([...switchesOf(byId.get('esc.autoescape'))]).toEqual([]);
+  });
+  it('switchesOf also reads the load URL (grammar params and column filters) and chip_counts reads', () => {
+    const cols = (fx) => spec.json(fx).table.columns;
+    expect([...switchesOf(byId.get('switch.url_state'), cols)].sort()).toEqual(['chips', 'sort', 'url_state']);
+    expect([...switchesOf(byId.get('exposure.view-replay'), cols)].sort()).toEqual(['chips', 'sort', 'url_state', 'views']);
+    expect(switchesOf(byId.get('exposure.facet-scope'), cols).has('chips')).toBe(true);
+    expect(switchesOf(byId.get('behaviour.foreign-params'), cols).has('filters')).toBe(false);   // utm, tag: foreign
   });
   it('hasInteraction: a render-only entry has none', () => {
     expect(hasInteraction(byId.get('esc.autoescape'))).toBe(false);

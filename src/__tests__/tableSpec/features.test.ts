@@ -8,7 +8,7 @@ const EXPOSURE = ['exposure.page-scope', 'exposure.json-scope', 'exposure.csv-sc
   'exposure.page-bounds', 'exposure.hidden-col-not-sent', 'exposure.view-replay'];
 const BEHAVIOUR = ['behaviour.numeric-order', 'behaviour.empty-last', 'behaviour.injected-sort', 'behaviour.stale-link',
   'behaviour.hidden-col-not-searched', 'behaviour.foreign-params', 'behaviour.two-tables', 'behaviour.search-all-words',
-  'behaviour.sentinel-words', 'behaviour.over-cap'];
+  'behaviour.sentinel-words', 'behaviour.over-cap', 'behaviour.reset-paths', 'behaviour.odd-sort-param'];
 
 const features = readJson('features.json');
 const entries: any[] = features.entries;
@@ -61,6 +61,15 @@ describe('features.json', () => {
     const steps = byId.get('exposure.view-replay').steps;
     expect(steps[0].url).toBe('?' + readJson('fixtures/two-tenant.json').view_replay.query);
     expect(steps.at(-1)).toMatchObject({ do: 'read', what: 'row_ids', scope: 'visible' });
+  });
+
+  it('1.1.0: SE LV-01 (reset paths) and odd ?sort= values are rows with their mutants', () => {
+    expect(byId.get('behaviour.reset-paths').must_fail.name).toBe('mutant:reset-keeps-empty-filter');
+    const targets = byId.get('behaviour.reset-paths').steps.map((s: any) => s.target).filter(Boolean);
+    expect(targets).toEqual(expect.arrayContaining(['chip[status=]', 'filter[owner]', 'clear']));
+    const urls = byId.get('behaviour.odd-sort-param').steps.filter((s: any) => s.do === 'load').map((s: any) => new URLSearchParams(s.url).get('sort'));
+    expect(urls).toEqual(['nope', '"', ']', '-', 'a b', '__proto__']);
+    expect(byId.get('behaviour.odd-sort-param').must_fail.name).toBe('mutant:odd-sort-throws');
   });
 
   it('1.1.0: sentinel words and over-cap rows name their mutants', () => {

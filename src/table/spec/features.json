@@ -1242,6 +1242,146 @@
         "name": "mutant:over-cap-truncates",
         "how": "a guard that draws the first client_row_cap rows instead: the drive finds rows and no error state and fails"
       }
+    },
+    {
+      "id": "behaviour.reset-paths",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "$comment": "SE dashboard LV-01: the drives exercised the set paths and never the way back, and an emptied filter still filtered.",
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=]"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "select",
+          "target": "filter[owner]",
+          "value": "ann"
+        },
+        {
+          "do": "select",
+          "target": "filter[owner]",
+          "value": ""
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=closed]"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "click",
+          "target": "clear"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "every way back brings every row back: the chips row's first chip (no chip filter), a select back to its first option, and Clear; a pick after a reset still filters; no empty filter is left in the URL",
+      "must_fail": {
+        "name": "mutant:reset-keeps-empty-filter",
+        "how": "an emptied filter still compares (a cell must equal ''): All and any show no rows and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.odd-sort-param",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "$comment": "SE dashboard: a hand-typed or stale ?sort= with odd characters threw in the script and the page's other URL filters were lost.",
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=nope&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=%22&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=%5D&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=-&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=a+b&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        },
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=__proto__&status=open"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "an odd sort value (unknown key, a quote, a bracket, a bare -, a space, __proto__) is ignored: no script error, and the URL's other state (here the chip status=open) still applies",
+      "must_fail": {
+        "name": "mutant:odd-sort-throws",
+        "how": "apply any sort key and look its cells up with a selector built from the raw key: the quote and bracket cases throw and the drive fails"
+      }
     }
   ]
 }
