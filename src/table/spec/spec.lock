@@ -1,10 +1,10 @@
 {
-  "spec_version": "1.1.0",
-  "sha256": "041362deac70972037187bc51598e67ebdcbd242a135c110f29d92c2f85f1895",
+  "spec_version": "1.2.0",
+  "sha256": "e9d2f293f0a53f5ce6f9de960328c5e16de081b68d215afcf211b791c9966da4",
   "files": {
     "README.md": "6df47496552a7198f1020d853f73027072e7c4669f13e685d27fbdb94445dc0b",
-    "VERSION": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
-    "column-spec.schema.json": "e295a62855161e512f921c9c030dacc168b020c274c0322facb2dc4d5fcfbf54",
+    "VERSION": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d",
+    "column-spec.schema.json": "97ac0631a87c95ff5db593d22e594b9cb2d35814ff88e9aa45733d0b188df0da",
     "datatable.css": "ec49bae5767be702fb02ca95361deff388c91463ce88fb58141c7bc0738f549e",
     "features.json": "234bf46e9227f74366827ebaeb6a7d614abd4d8f32572c9e05bba33dafcd0d14",
     "fixtures/bad-specs/bad-first-dir.json": "a0fe109a749becd6d7e3026c29d26ef76315cc6d7b281ca4ca027037fcfb935d",
@@ -16,6 +16,7 @@
     "fixtures/bad-specs/custom-without-renderer.json": "59380d888f5d4864716f66ab2d32b0c97f441754d3f1aa460d982f537b71b23f",
     "fixtures/bad-specs/default-sort-unknown-key.json": "6f63d3eecb8146e67527cf46489f6278b5da5a2cd2abd5be59cb60396b355ab9",
     "fixtures/bad-specs/duplicate-key.json": "598dc0d4617338c4eeb6ee620c0a563bed301d197334ee756554894b92b6b154",
+    "fixtures/bad-specs/group-id-uppercase.json": "a60dc550599f3969e639a8323921e94259e983825d50c09e89cc73374ac33e16",
     "fixtures/bad-specs/group-in-server-mode.json": "68c5660acdf7d01272c3463ce832b9cbf8b2a1e31965907f015a4235a03053dc",
     "fixtures/bad-specs/group-without-groupable.json": "5e4f161de3b2b4460aab1032b75aec85ece1aa6ebf09422fd154216ca2288069",
     "fixtures/bad-specs/key-with-dot.json": "edeb4b15b95f0744760d47801d21c91f8c06aa68cc49141ad31656e619987edd",

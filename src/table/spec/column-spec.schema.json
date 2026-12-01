@@ -27,6 +27,7 @@
         "properties": {
           "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
           "label": { "type": "string" },
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "description": "1.2.0: optional; the group body's anchor id (a link target such as #grp-pending). Lowercase letters, digits, _ and - only." },
           "summary": { "type": "string" },
           "fold": { "type": "boolean", "default": false }
         }

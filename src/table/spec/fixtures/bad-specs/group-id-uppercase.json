@@ -1,0 +1,12 @@
+{
+  "reason": "A group id is an anchor id: lowercase letters, digits, _ and - only, starting with a letter.",
+  "guard": "schema:/properties/groups/items/properties/id/pattern",
+  "error_contains": "/groups/0/id",
+  "spec": {
+    "columns": [
+      { "key": "name", "label": "Name", "type": "link" },
+      { "key": "status", "label": "Status", "type": "badge", "groupable": true }
+    ],
+    "groups": [ { "key": "open", "label": "Open", "id": "Bad Id\" onclick=\"x" } ]
+  }
+}
