@@ -1,0 +1,4 @@
+#!/bin/sh
+# Tracked pre-push hook: block the push if tests fail.
+echo "pre-push: running tests..."
+npm run test:ci || { echo "pre-push: tests failed, push blocked." >&2; exit 1; }
