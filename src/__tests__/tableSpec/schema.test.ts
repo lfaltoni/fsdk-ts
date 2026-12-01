@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SEMANTIC_GUARDS, checkCell, checkSpec, listJson, makeAjv, readJson, withoutKeyword,
+  SEMANTIC_GUARDS, checkCell, checkSpec, listJson, makeAjv, read, readJson, withoutKeyword,
 } from './helpers';
 
 const RESERVED = ['q', 'sort', 'dir', 'flag', 'cols', 'order', 'group', 'page', 'size', 'csv'];
@@ -55,7 +55,7 @@ describe('fixtures/bad-specs: every one rejected, for its stated reason', () => 
       'default-sort-unknown-key', 'group-in-server-mode', 'group-without-groupable', 'views-without-url-state',
       'static-with-search', 'unknown-feature', 'unknown-top-level', 'unknown-column-property', 'bad-mode',
       'page-size-zero', 'page-size-not-listed', 'row-cap-negative', 'table-id-dot', 'bad-first-dir', 'no-columns',
-      'column-without-label', 'preset-unknown', 'words-missing-key',
+      'column-without-label', 'preset-unknown', 'words-missing-key', 'group-id-uppercase',
     ];
     for (const n of need) expect(files, `missing bad spec ${n}.json`).toContain(`${n}.json`);
   });
@@ -112,4 +112,18 @@ describe('cells: url scheme and cls charset (esc.url-scheme, esc.cls-charset)', 
     const c = xss.cells.find((x: any) => x.id === 'script-in-v');
     expect(c.expect).toBe('accept');
   });
+});
+
+describe('1.2.0: an optional group id (the group body anchor)', () => {
+  const spec = (id?: string) => ({
+    columns: [{ key: 'name', label: 'Name', type: 'link' }, { key: 's', label: 'S', type: 'badge', groupable: true }],
+    groups: [{ key: 'open', label: 'Open', ...(id === undefined ? {} : { id }) }],
+  });
+  it('is optional and accepts [a-z][a-z0-9_-]*', () => {
+    for (const id of [undefined, 'grp-open', 'a', 'a_b-9']) expect(checkSpec(spec(id)), String(id)).toEqual([]);
+  });
+  it('rejects uppercase, a leading digit, spaces and quotes', () => {
+    for (const id of ['Open', '9a', 'a b', 'a"b', '', '-a']) expect(checkSpec(spec(id)).length, id).toBeGreaterThan(0);
+  });
+  it('VERSION is 1.2.0', () => { expect(read('VERSION').trim()).toBe('1.2.0'); });
 });
