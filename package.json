@@ -31,6 +31,12 @@
       "import": "./dist/server/index.js",
       "require": "./dist/cjs/server/index.js"
     },
+    "./table": {
+      "types": "./dist/table/index.d.ts",
+      "import": "./dist/table/index.js",
+      "require": "./dist/cjs/table/index.js"
+    },
+    "./package.json": "./package.json",
     "./seo": {
       "types": "./dist/utils/seo.d.ts",
       "import": "./dist/utils/seo.js",
