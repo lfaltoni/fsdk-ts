@@ -4,7 +4,7 @@
 // calls vitest directly, and a wrapper that skips an installed heavy-run. Twin: foundation-sdk tests/test_heavy_run_wiring.py.
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -67,4 +67,64 @@ describe('heavy-run wiring', () => {
     expect(s.run().stdout.trim()).toBe('ran');
     expect(s.calls()).toBeNull();
   });
+});
+
+// HQ-45: drive the real trigger. A temp git repo holding copies of the real .githooks/pre-push, package.json and
+// tools/heavy.sh (core.hooksPath=.githooks), pushed for real to a temp bare remote. heavy-run is a stub that records
+// its call and exits 0; a fake `vitest` on PATH records if it is run directly. Must-fail: the same push with the
+// wrap stripped from test:ci never reaches heavy-run.
+function pushThroughRealHook(pkgJson: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'heavy-run-push-'));
+  const work = join(dir, 'work');
+  const bin = join(dir, 'bin');
+  mkdirSync(join(work, '.githooks'), { recursive: true });
+  mkdirSync(join(work, 'tools'));
+  mkdirSync(bin);
+  copyFileSync(join(ROOT, '.githooks/pre-push'), join(work, '.githooks/pre-push'));
+  chmodSync(join(work, '.githooks/pre-push'), 0o755);
+  copyFileSync(WRAPPER, join(work, 'tools/heavy.sh'));
+  writeFileSync(join(work, 'package.json'), pkgJson);
+  writeFileSync(join(bin, 'heavy-run'), `#!/usr/bin/env bash\necho "$@" >> ${dir}/calls\n`);
+  writeFileSync(join(bin, 'vitest'), `#!/usr/bin/env bash\necho "$@" >> ${dir}/direct\n`);
+  chmodSync(join(bin, 'heavy-run'), 0o755);
+  chmodSync(join(bin, 'vitest'), 0o755);
+  const env: Record<string, string> = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (v !== undefined && !['CI', 'HEAVY_RUN_WRAPPED', 'HEAVY_RUN_SKIP'].includes(k) && !k.startsWith('GIT_')) env[k] = v;
+  }
+  Object.assign(env, {
+    PATH: `${bin}:${process.env.PATH}`,
+    HEAVY_RUN_BIN: join(bin, 'heavy-run'),
+    HEAVY_RUN_LOCK: join(dir, 'lock'),
+    GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t',
+    GIT_CONFIG_NOSYSTEM: '1', HOME: dir,
+  });
+  const git = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, env, encoding: 'utf8' });
+  git(dir, 'init', '-q', '--bare', 'remote.git');
+  git(work, 'init', '-q', '-b', 'main');
+  git(work, 'config', 'core.hooksPath', '.githooks');
+  git(work, 'add', '.');
+  git(work, 'commit', '-q', '-m', 'x');
+  const push = git(work, 'push', '-q', join(dir, 'remote.git'), 'main');
+  const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8').trim() : null);
+  return { push, calls: read('calls'), direct: read('direct') };
+}
+
+describe('heavy-run wiring: real git push through the real pre-push hook', () => {
+  const realPkg = () => readFileSync(join(ROOT, 'package.json'), 'utf8');
+
+  it('the push runs test:ci through heavy-run', () => {
+    const r = pushThroughRealHook(realPkg());
+    expect(r.push.status, r.push.stderr).toBe(0);
+    expect(r.calls).toBe('--label fsdk-ts: npm run test:ci -- vitest run --maxWorkers=2');
+    expect(r.direct).toBeNull();
+  }, 60_000);
+
+  it('must-fail: with the wrap stripped the push never reaches heavy-run', () => {
+    const stripped = realPkg().replace(/bash tools\/heavy\.sh '[^']*' -- /g, '');
+    expect(stripped).not.toBe(realPkg());
+    const r = pushThroughRealHook(stripped);
+    expect(r.calls).toBeNull();
+    expect(r.direct).toBe('run --maxWorkers=2');
+  }, 60_000);
 });
