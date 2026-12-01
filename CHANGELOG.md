@@ -16,3 +16,7 @@ All notable changes to fsdk-ts. Entries use FSDK's markers: `BREAKING:` (removed
 
 ### Added
 - Subpath exports `fsdk-ts/table` and `fsdk-ts/package.json`.
+
+### Fixed
+- `react` is a peer dependency only (was also under `dependencies`, which lets npm nest a second React inside
+  fsdk-ts when a consumer's range doesn't dedupe; two Reacts break hooks). Consumers already pin react themselves.
