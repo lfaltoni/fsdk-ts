@@ -1,0 +1,1157 @@
+{
+  "$comment": "One entry per section 3 switch, esc row (6b), exposure row (8b) and wrong-behaviour fixture. steps are declarative over the DOM contract (data-dt-*); must_fail names the mutant that has to turn the entry red. A mutant that does not fail is a blind drive and fails the suite.",
+  "version": 1,
+  "entries": [
+    {
+      "id": "switch.sort",
+      "kind": "switch",
+      "switch": "sort",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "compare",
+        "sort-whitelist",
+        "url-state",
+        "normalize-cell"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click",
+          "target": "th[name]"
+        },
+        {
+          "do": "read",
+          "what": "order",
+          "column": "name"
+        },
+        {
+          "do": "click",
+          "target": "th[name]"
+        },
+        {
+          "do": "click",
+          "target": "th[name]"
+        }
+      ],
+      "expect": "ascending, then descending, then the page's own order; aria-sort follows; server mode: only a whitelisted sort_key reaches the query",
+      "must_fail": {
+        "name": "mutant:sort-off",
+        "how": "same fixture with features.sort=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.search",
+      "kind": "switch",
+      "switch": "search",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "like-escape"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "acme corp"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "every word must match the shown, searchable columns; server mode: LIKE-escaped, whitelisted searchable columns only",
+      "must_fail": {
+        "name": "mutant:search-off",
+        "how": "same fixture with features.search=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.filters",
+      "kind": "switch",
+      "switch": "filters",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "option-order",
+        "url-state",
+        "normalize-cell"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "select",
+          "target": "filter[owner]",
+          "value": "ann"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "one select per filterable column; a cell with several values (fs) matches any of them",
+      "must_fail": {
+        "name": "mutant:filters-off",
+        "how": "same fixture with features.filters=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.chips",
+      "kind": "switch",
+      "switch": "chips",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "option-order"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "read",
+          "what": "chip_counts"
+        }
+      ],
+      "expect": "chip counts per value of the one chips column, in the stated option order; server: counts from the same scoped query",
+      "must_fail": {
+        "name": "mutant:chips-off",
+        "how": "same fixture with features.chips=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.columns",
+      "kind": "switch",
+      "switch": "columns",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "shown-cols",
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "toggle",
+          "target": "column[notes]"
+        },
+        {
+          "do": "read",
+          "what": "url_param",
+          "param": "cols"
+        }
+      ],
+      "expect": "show or hide any column but a locked one; the URL keeps the difference from the defaults (cols=key,-key)",
+      "must_fail": {
+        "name": "mutant:columns-off",
+        "how": "same fixture with features.columns=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.reorder_cols",
+      "kind": "switch",
+      "switch": "reorder_cols",
+      "$comment": "client-side in both modes (server mode only reorders what the server sent)",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "key",
+          "target": "th[owner]",
+          "keys": "Alt+ArrowLeft"
+        },
+        {
+          "do": "read",
+          "what": "url_param",
+          "param": "order"
+        }
+      ],
+      "expect": "a header moves by drag or Alt+Arrow; a locked column cannot move; the order is in the URL (order=)",
+      "must_fail": {
+        "name": "mutant:reorder_cols-off",
+        "how": "same fixture with features.reorder_cols=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.reorder_rows",
+      "kind": "switch",
+      "switch": "reorder_rows",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "key",
+          "target": "row[2]",
+          "keys": "Alt+ArrowUp"
+        },
+        {
+          "do": "read",
+          "what": "event",
+          "name": "dt:reorder"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "x"
+        },
+        {
+          "do": "read",
+          "what": "reorder_enabled"
+        }
+      ],
+      "expect": "emits a cancelable dt:reorder {table, ids, moved, from, to} and saves nothing; disabled, with the reason shown, while sort, search or a filter is active",
+      "must_fail": {
+        "name": "mutant:reorder_rows-off",
+        "how": "same fixture with features.reorder_rows=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.group",
+      "kind": "switch",
+      "switch": "group",
+      "applies_to": [
+        "client"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "select",
+          "target": "group-by",
+          "value": "status"
+        },
+        {
+          "do": "read",
+          "what": "group_heads"
+        }
+      ],
+      "expect": "rows fold under the chosen groupable column; needs at least one groupable column; no server mode in v1",
+      "must_fail": {
+        "name": "mutant:group-off",
+        "how": "same fixture with features.group=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.csv",
+      "kind": "switch",
+      "switch": "csv",
+      "$comment": "fsdk-ts server mode only through an injected csvFn: a spec with csv on and no csvFn is refused (a runtime option, so not a spec fixture). The FSDK macro may use a plain link. over_cap.prod (section 11 item 6) decides what a client table over client_row_cap does in production; the default here is: refuse.",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "csv-cell"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "acme"
+        },
+        {
+          "do": "click",
+          "target": "csv"
+        },
+        {
+          "do": "read",
+          "what": "csv"
+        }
+      ],
+      "expect": "client: the rows the count counts, the shown columns; server: all matching rows within the scope and the row cap; formula-start cells guarded",
+      "must_fail": {
+        "name": "mutant:csv-off",
+        "how": "same fixture with features.csv=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.views",
+      "kind": "switch",
+      "switch": "views",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "acme"
+        },
+        {
+          "do": "save_view",
+          "name": "mine"
+        },
+        {
+          "do": "reload"
+        },
+        {
+          "do": "open_view",
+          "name": "mine"
+        },
+        {
+          "do": "read",
+          "what": "url_param",
+          "param": "q"
+        }
+      ],
+      "expect": "a named URL state kept in storage (try/catch: a blocked storage shows none); needs url_state",
+      "must_fail": {
+        "name": "mutant:views-off",
+        "how": "same fixture with features.views=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.url_state",
+      "kind": "switch",
+      "switch": "url_state",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=-name&utm=1"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "read",
+          "what": "url"
+        }
+      ],
+      "expect": "state lives in the URL, foreign params kept untouched, reload restores it",
+      "must_fail": {
+        "name": "mutant:url_state-off",
+        "how": "same fixture with features.url_state=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.paging",
+      "kind": "switch",
+      "switch": "paging",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "page_size": 2
+        },
+        {
+          "do": "click",
+          "target": "page-next"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "page sizes are an option (25/50/100 default); a size that is not listed is ignored",
+      "must_fail": {
+        "name": "mutant:paging-off",
+        "how": "same fixture with features.paging=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "switch.empty",
+      "kind": "switch",
+      "switch": "empty",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "rows": []
+        },
+        {
+          "do": "read",
+          "what": "empty_state"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "no-such-row"
+        },
+        {
+          "do": "read",
+          "what": "empty_state"
+        }
+      ],
+      "expect": "an empty list says so; a list the filters emptied says no-match and offers clear",
+      "must_fail": {
+        "name": "mutant:empty-off",
+        "how": "same fixture with features.empty=false: this entry's steps must fail and every other entry must still pass"
+      }
+    },
+    {
+      "id": "esc.autoescape",
+      "kind": "esc",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/xss-cells.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "render",
+          "fixture": "fixtures/xss-cells.json"
+        },
+        {
+          "do": "read",
+          "what": "html"
+        }
+      ],
+      "expect": "label, tip, v and f markup renders as inert text in the FSDK render, the Flask macro and React; the Python Environment is built with autoescape on",
+      "must_fail": {
+        "name": "mutant:autoescape-off",
+        "how": "render with autoescape off (a bare Jinja Environment): the drive must see the markup and fail"
+      }
+    },
+    {
+      "id": "esc.url-scheme",
+      "kind": "esc",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/xss-cells.json"
+      ],
+      "vectors": [
+        "url-scheme"
+      ],
+      "steps": [
+        {
+          "do": "render",
+          "fixture": "fixtures/xss-cells.json"
+        },
+        {
+          "do": "read",
+          "what": "hrefs"
+        }
+      ],
+      "expect": "a link cell url that is not relative or http(s) is rejected by Python validate, TS validate and the JS enhancer, and renders no href",
+      "must_fail": {
+        "name": "mutant:url-scheme-allow-all",
+        "how": "accept every scheme: the javascript:, data:, // and JaVaScRiPt: cells must then show up as an href and fail the drive"
+      }
+    },
+    {
+      "id": "esc.cls-charset",
+      "kind": "esc",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/xss-cells.json"
+      ],
+      "vectors": [
+        "cls-charset"
+      ],
+      "steps": [
+        {
+          "do": "render",
+          "fixture": "fixtures/xss-cells.json",
+          "part": "bad_cls"
+        },
+        {
+          "do": "read",
+          "what": "td_classes"
+        }
+      ],
+      "expect": "cls is [a-z0-9 _-] only; anything else is rejected before it reaches an attribute",
+      "must_fail": {
+        "name": "mutant:cls-charset-off",
+        "how": "no cls check: the quote and handler cases must reach the markup and fail"
+      }
+    },
+    {
+      "id": "esc.no-innerhtml",
+      "kind": "esc",
+      "applies_to": [
+        "client",
+        "server",
+        "static"
+      ],
+      "needs": [
+        "fixtures/innerhtml/assign.js.txt"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "scan",
+          "tool": "tools/check_no_innerhtml.py",
+          "paths": [
+            "datatable.js",
+            "src/table/ui"
+          ]
+        }
+      ],
+      "expect": "no innerHTML / outerHTML / insertAdjacentHTML / document.write / dangerouslySetInnerHTML is assigned or called in the table script or UI",
+      "must_fail": {
+        "name": "mutant:innerhtml-fixture",
+        "how": "the scanner run on fixtures/innerhtml/*.txt must report every bad file; a scanner that finds nothing there is blind"
+      }
+    },
+    {
+      "id": "esc.csv-formula",
+      "kind": "esc",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [],
+      "vectors": [
+        "csv-cell"
+      ],
+      "steps": [
+        {
+          "do": "csv_cell",
+          "vector": "csv-cell"
+        }
+      ],
+      "expect": "cells starting = + - @ (after whitespace is collapsed, so tab and CR cases are guarded under it) get a leading apostrophe in all three implementations",
+      "must_fail": {
+        "name": "mutant:csv-guard-off",
+        "how": "no guard: the formula vectors must come back unguarded and fail"
+      }
+    },
+    {
+      "id": "esc.like",
+      "kind": "esc",
+      "applies_to": [
+        "server"
+      ],
+      "needs": [],
+      "vectors": [
+        "like-escape"
+      ],
+      "steps": [
+        {
+          "do": "like_escape",
+          "vector": "like-escape"
+        },
+        {
+          "do": "search_server",
+          "text": "50%"
+        }
+      ],
+      "expect": "% and _ (and the escape char) in a server search are literal",
+      "must_fail": {
+        "name": "mutant:like-unescaped",
+        "how": "no escaping: a search for 50% must match 500 and fail"
+      }
+    },
+    {
+      "id": "exposure.page-scope",
+      "kind": "exposure",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A"
+        },
+        {
+          "do": "read",
+          "what": "row_ids"
+        }
+      ],
+      "expect": "the page holds exactly the rows the app's scoped query shows subject A, none of B's",
+      "must_fail": {
+        "name": "mutant:unscoped",
+        "how": "harness flag unscoped=1: B's rows reach the page and the drive must fail"
+      }
+    },
+    {
+      "id": "exposure.json-scope",
+      "kind": "exposure",
+      "applies_to": [
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "fetch",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A"
+        },
+        {
+          "do": "read",
+          "what": "json_ids"
+        }
+      ],
+      "expect": "the server JSON holds only A's rows; total counts A's rows only",
+      "must_fail": {
+        "name": "mutant:unscoped",
+        "how": "unscoped=1 must fail the JSON check"
+      }
+    },
+    {
+      "id": "exposure.csv-scope",
+      "kind": "exposure",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A"
+        },
+        {
+          "do": "click",
+          "target": "csv"
+        },
+        {
+          "do": "read",
+          "what": "csv"
+        }
+      ],
+      "expect": "A's CSV contains no B row (ids or names), derived from the same scoped object as the list",
+      "must_fail": {
+        "name": "mutant:unscoped",
+        "how": "unscoped=1 must make this drive fail"
+      }
+    },
+    {
+      "id": "exposure.facet-scope",
+      "kind": "exposure",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A"
+        },
+        {
+          "do": "read",
+          "what": "chip_counts"
+        }
+      ],
+      "expect": "chip and filter counts equal A-only counts",
+      "must_fail": {
+        "name": "mutant:unscoped",
+        "how": "unscoped=1: counts include B and must fail"
+      }
+    },
+    {
+      "id": "exposure.page-bounds",
+      "kind": "exposure",
+      "applies_to": [
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A",
+          "url": "?page=99&size=100000"
+        },
+        {
+          "do": "read",
+          "what": "page"
+        }
+      ],
+      "expect": "a page past the last is empty and still reports A's total; a size that is not listed falls back, never a huge page",
+      "must_fail": {
+        "name": "mutant:size-uncapped",
+        "how": "honour any size: the huge-size case must return more than the cap and fail"
+      }
+    },
+    {
+      "id": "exposure.hidden-col-not-sent",
+      "kind": "exposure",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A",
+          "role": "member"
+        },
+        {
+          "do": "read",
+          "what": "sent_columns"
+        }
+      ],
+      "expect": "a column the role may not see is absent from the page, the JSON, the CSV and the facets; hidden_default is presentation only",
+      "must_fail": {
+        "name": "mutant:hidden-col-sent",
+        "how": "send every column and only hide it in the view: the drive must find the value and fail"
+      }
+    },
+    {
+      "id": "exposure.view-replay",
+      "kind": "exposure",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/two-tenant.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/two-tenant.json",
+          "as": "A"
+        },
+        {
+          "do": "save_view",
+          "name": "v"
+        },
+        {
+          "do": "switch_subject",
+          "as": "B"
+        },
+        {
+          "do": "open_view",
+          "name": "v"
+        },
+        {
+          "do": "read",
+          "what": "row_ids"
+        }
+      ],
+      "expect": "a view saved as A and opened as B shows B's scope only (a view is a URL, it carries no data)",
+      "must_fail": {
+        "name": "mutant:view-carries-scope",
+        "how": "a mutant whose view stores row ids must show A's rows to B and fail"
+      }
+    },
+    {
+      "id": "behaviour.numeric-order",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "compare",
+        "normalize-cell"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click",
+          "target": "th[bookings]"
+        },
+        {
+          "do": "read",
+          "what": "order",
+          "column": "bookings"
+        }
+      ],
+      "expect": "9 < 10 < 100",
+      "must_fail": {
+        "name": "mutant:sort-as-text",
+        "how": "compare as text: the order 10, 100, 9 must fail the drive"
+      }
+    },
+    {
+      "id": "behaviour.empty-last",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "compare",
+        "normalize-cell"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "click",
+          "target": "th[joined]"
+        },
+        {
+          "do": "read",
+          "what": "order",
+          "column": "joined"
+        },
+        {
+          "do": "click",
+          "target": "th[joined]"
+        },
+        {
+          "do": "read",
+          "what": "order",
+          "column": "joined"
+        }
+      ],
+      "expect": "empty values are last in both directions",
+      "must_fail": {
+        "name": "mutant:empty-first",
+        "how": "reverse with the direction: empties first when descending must fail"
+      }
+    },
+    {
+      "id": "behaviour.injected-sort",
+      "kind": "behaviour",
+      "applies_to": [
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "sort-whitelist"
+      ],
+      "steps": [
+        {
+          "do": "fetch",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=name;DROP TABLE x"
+        },
+        {
+          "do": "read",
+          "what": "order_clause"
+        }
+      ],
+      "expect": "an injected sort falls back to the default key and direction and never reaches SQL",
+      "must_fail": {
+        "name": "mutant:sort-passthrough",
+        "how": "pass the param to the query: the injected value must reach it and fail"
+      }
+    },
+    {
+      "id": "behaviour.stale-link",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?sort=removed_column"
+        },
+        {
+          "do": "read",
+          "what": "sort_state"
+        }
+      ],
+      "expect": "a link naming a removed column is ignored, no error, page order",
+      "must_fail": {
+        "name": "mutant:stale-sort-applied",
+        "how": "apply the unknown sort key: must fail"
+      }
+    },
+    {
+      "id": "behaviour.hidden-col-not-searched",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "shown-cols"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "secret-note"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "a hidden column's word does not match until the column is shown",
+      "must_fail": {
+        "name": "mutant:search-all-columns",
+        "how": "search hidden columns too: the row must match and the drive fail"
+      }
+    },
+    {
+      "id": "behaviour.foreign-params",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json",
+          "url": "?utm=1&tag=a&tag=b"
+        },
+        {
+          "do": "click",
+          "target": "chip[status=open]"
+        },
+        {
+          "do": "read",
+          "what": "url"
+        }
+      ],
+      "expect": "params the table does not own, repeated ones included, survive every change",
+      "must_fail": {
+        "name": "mutant:foreign-dropped",
+        "how": "rebuild the query from state only: utm and tag vanish and the drive fails"
+      }
+    },
+    {
+      "id": "behaviour.two-tables",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/specs/two-tables.json",
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [
+        "url-state"
+      ],
+      "steps": [
+        {
+          "do": "load_two",
+          "prefixes": [
+            "",
+            "b."
+          ]
+        },
+        {
+          "do": "click",
+          "target": "b:th[owner]"
+        },
+        {
+          "do": "read",
+          "what": "url"
+        }
+      ],
+      "expect": "two tables on a page keep separate state under their own prefixes",
+      "must_fail": {
+        "name": "mutant:prefix-ignored",
+        "how": "ignore the prefix: sorting b changes the first table and fails"
+      }
+    },
+    {
+      "id": "behaviour.search-all-words",
+      "kind": "behaviour",
+      "applies_to": [
+        "client",
+        "server"
+      ],
+      "needs": [
+        "fixtures/rows-basic.json"
+      ],
+      "vectors": [],
+      "steps": [
+        {
+          "do": "load",
+          "fixture": "fixtures/rows-basic.json"
+        },
+        {
+          "do": "type",
+          "target": "search",
+          "text": "acme ann"
+        },
+        {
+          "do": "read",
+          "what": "visible_rows"
+        }
+      ],
+      "expect": "every word must match, in any order, case-insensitively",
+      "must_fail": {
+        "name": "mutant:search-any-word",
+        "how": "match any word: extra rows appear and the drive fails"
+      }
+    }
+  ]
+}

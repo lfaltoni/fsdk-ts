@@ -1,0 +1,10 @@
+// fixture: safe patterns, must NOT be reported
+function draw(el, cell) {
+  el.textContent = cell.v;
+  el.innerHTML = "";
+  el.innerHTML = '';
+  const td = document.createElement("td");
+  td.appendChild(document.createTextNode(cell.v));
+  const n = el.innerHTML.length; // reading is not assigning
+  if (el.innerHTML === "") return;
+}

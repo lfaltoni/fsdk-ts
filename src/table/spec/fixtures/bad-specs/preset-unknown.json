@@ -1,0 +1,23 @@
+{
+  "reason": "preset is full, compact or static.",
+  "guard": "schema:/$defs/features/properties/preset/enum",
+  "error_contains": "/features/preset",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "features": {
+      "preset": "wide"
+    }
+  }
+}

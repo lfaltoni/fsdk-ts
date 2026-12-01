@@ -1,0 +1,17 @@
+{
+  "mode": "static",
+  "features": {
+    "preset": "static"
+  },
+  "columns": [
+    {
+      "key": "name",
+      "label": "Name"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "type": "count"
+    }
+  ]
+}

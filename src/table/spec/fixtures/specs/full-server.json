@@ -1,0 +1,100 @@
+{
+  "id": "",
+  "mode": "server",
+  "row_key": "id",
+  "variant": "",
+  "features": {
+    "preset": "full",
+    "sort": true,
+    "search": true,
+    "filters": true,
+    "chips": true,
+    "columns": true,
+    "reorder_cols": true,
+    "reorder_rows": true,
+    "csv": true,
+    "views": true,
+    "url_state": true,
+    "paging": true,
+    "empty": true
+  },
+  "default_sort": {
+    "key": "joined",
+    "dir": "desc"
+  },
+  "page_size": 50,
+  "page_sizes": [
+    25,
+    50,
+    100
+  ],
+  "client_row_cap": 1000,
+  "csv_formula_chars": "=+-@\t\r",
+  "groups": [
+    {
+      "key": "ended",
+      "label": "Ended",
+      "summary": "{n} ended",
+      "fold": true
+    }
+  ],
+  "flags": [
+    {
+      "key": "overdue",
+      "label": "Overdue",
+      "tip": "Past the end date"
+    }
+  ],
+  "columns": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "link",
+      "sort_key": "name",
+      "searchable": true,
+      "clip": true,
+      "width": "lg",
+      "locked": true
+    },
+    {
+      "key": "status",
+      "label": "Status",
+      "type": "badge",
+      "chips": true,
+      "filterable": true,
+      "groupable": true
+    },
+    {
+      "key": "joined",
+      "label": "Joined",
+      "type": "date",
+      "first_dir": "desc",
+      "sort_key": "joined",
+      "hide_below": "sm"
+    },
+    {
+      "key": "bookings",
+      "label": "Bookings",
+      "type": "count",
+      "align": "end",
+      "cls": "num",
+      "first_dir": "desc"
+    },
+    {
+      "key": "left",
+      "label": "Left",
+      "type": "days",
+      "tip": "Days to the end date"
+    },
+    {
+      "key": "notes",
+      "label": "Notes",
+      "type": "custom",
+      "renderer": "notes-cell",
+      "sortable": false,
+      "hidden_default": true,
+      "csv": false,
+      "reorderable": false
+    }
+  ]
+}

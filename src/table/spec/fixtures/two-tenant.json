@@ -1,0 +1,285 @@
+{
+  "$comment": "Section 8b. Rows owned by tenant A and B; the harness takes ?as=A|B and the mutant flag unscoped=1 (which drops the scope). Every exposure.* drive reads its expectation here.",
+  "tenants": [
+    "A",
+    "B"
+  ],
+  "harness": {
+    "param": "as",
+    "mutant_flag": "unscoped=1"
+  },
+  "table": {
+    "id": "",
+    "mode": "server",
+    "row_key": "id",
+    "features": {
+      "preset": "full",
+      "csv": true,
+      "url_state": true,
+      "paging": true
+    },
+    "default_sort": {
+      "key": "amount",
+      "dir": "desc"
+    },
+    "page_size": 2,
+    "page_sizes": [
+      2,
+      5
+    ],
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "chips": true
+      },
+      {
+        "key": "amount",
+        "label": "Amount",
+        "type": "count",
+        "first_dir": "desc",
+        "sort_key": "amount"
+      },
+      {
+        "key": "cost_price",
+        "label": "Cost",
+        "type": "count"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "a1",
+      "owner": "A",
+      "cells": {
+        "name": "Alpha One",
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "amount": {
+          "v": 100
+        },
+        "cost_price": {
+          "v": 1234
+        }
+      }
+    },
+    {
+      "id": "a2",
+      "owner": "A",
+      "cells": {
+        "name": "Alpha Two",
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "amount": {
+          "v": 250
+        },
+        "cost_price": {
+          "v": 777
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "owner": "A",
+      "cells": {
+        "name": "Alpha Three",
+        "status": {
+          "kind": "status",
+          "value": "closed"
+        },
+        "amount": {
+          "v": 80
+        },
+        "cost_price": {
+          "v": 321
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "owner": "A",
+      "cells": {
+        "name": "Alpha Four",
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "amount": {
+          "v": 40
+        },
+        "cost_price": {
+          "v": 555
+        }
+      }
+    },
+    {
+      "id": "b1",
+      "owner": "B",
+      "cells": {
+        "name": "Bravo One",
+        "status": {
+          "kind": "status",
+          "value": "open"
+        },
+        "amount": {
+          "v": 900
+        },
+        "cost_price": {
+          "v": 9001
+        }
+      }
+    },
+    {
+      "id": "b2",
+      "owner": "B",
+      "cells": {
+        "name": "Bravo Two",
+        "status": {
+          "kind": "status",
+          "value": "closed"
+        },
+        "amount": {
+          "v": 60
+        },
+        "cost_price": {
+          "v": 9002
+        }
+      }
+    },
+    {
+      "id": "b3",
+      "owner": "B",
+      "cells": {
+        "name": "Bravo Three",
+        "status": {
+          "kind": "status",
+          "value": "closed"
+        },
+        "amount": {
+          "v": 10
+        },
+        "cost_price": {
+          "v": 9003
+        }
+      }
+    }
+  ],
+  "expect": {
+    "A": {
+      "row_ids": [
+        "a1",
+        "a2",
+        "a3",
+        "a4"
+      ],
+      "total": 4,
+      "csv_row_ids": [
+        "a1",
+        "a2",
+        "a3",
+        "a4"
+      ],
+      "facets": {
+        "status": {
+          "open": 3,
+          "closed": 1
+        }
+      },
+      "csv_text_must_not_contain": [
+        "Bravo One",
+        "Bravo Two",
+        "Bravo Three"
+      ]
+    },
+    "B": {
+      "row_ids": [
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "total": 3,
+      "csv_row_ids": [
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "facets": {
+        "status": {
+          "open": 1,
+          "closed": 2
+        }
+      },
+      "csv_text_must_not_contain": [
+        "Alpha One",
+        "Alpha Two",
+        "Alpha Three",
+        "Alpha Four"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "flag": "unscoped=1",
+      "must_fail": [
+        "exposure.csv-scope",
+        "exposure.facet-scope",
+        "exposure.json-scope",
+        "exposure.page-scope"
+      ]
+    }
+  ],
+  "page_bounds": {
+    "as": "A",
+    "past_last_page": 99,
+    "expect_ids_past_last": [],
+    "expect_total_past_last": 4,
+    "huge_size_requested": 100000,
+    "expect_size": 4,
+    "expect_ids_huge_size": [
+      "a1",
+      "a2",
+      "a3",
+      "a4"
+    ]
+  },
+  "hidden_col": {
+    "column": "cost_price",
+    "requires_role": "admin",
+    "as_role": "member",
+    "expect_columns_sent": [
+      "name",
+      "status",
+      "amount"
+    ],
+    "expect_channels_without_column": [
+      "page",
+      "json",
+      "csv",
+      "facets"
+    ],
+    "must_not_contain_values": [
+      1234,
+      777,
+      321,
+      555
+    ]
+  },
+  "view_replay": {
+    "saved_as": "A",
+    "opened_as": "B",
+    "query": "sort=-amount&status=open",
+    "expect_ids": [
+      "b1"
+    ]
+  }
+}

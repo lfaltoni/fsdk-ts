@@ -1,0 +1,85 @@
+{
+  "vector": "cls-charset",
+  "cases": [
+    {
+      "id": "plain",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "wrap"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "num",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "num wrap"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "empty",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": ""
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "quote",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "num\""
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "lt",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "<b>"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "handler",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "a\" onclick=\"alert(1)"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "uppercase",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "Num"
+      },
+      "expect": {
+        "ok": false
+      }
+    },
+    {
+      "id": "semicolon",
+      "covers": "esc.cls-charset",
+      "input": {
+        "cls": "a;b"
+      },
+      "expect": {
+        "ok": false
+      }
+    }
+  ]
+}

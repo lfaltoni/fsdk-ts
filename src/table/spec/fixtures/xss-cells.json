@@ -1,0 +1,27 @@
+{
+  "$comment": "Cells drawn by both harnesses (esc.autoescape, esc.url-scheme, esc.cls-charset). expect=reject: the cell schema refuses it (and the JS enhancer / renderers must render no href). expect=accept: it is data, shown as inert text because every renderer escapes.",
+  "cells": [
+    { "id": "script-in-v", "expect": "accept", "why": "markup in a value is escaped at render, not rejected", "cell": { "v": "<script>alert(1)</script>" } },
+    { "id": "img-onerror-in-v", "expect": "accept", "why": "attribute-breaking text in a value", "cell": { "v": "\"><img onerror=alert(1)>" } },
+    { "id": "markup-in-label", "expect": "accept", "why": "label is escaped", "cell": { "v": "x", "label": "<b onmouseover=alert(1)>l</b>" } },
+    { "id": "markup-in-tip", "expect": "accept", "why": "tip is escaped", "cell": { "v": "x", "tip": "\"><script>alert(1)</script>" } },
+    { "id": "markup-in-f", "expect": "accept", "why": "filter value is escaped", "cell": { "v": "x", "f": "<svg onload=alert(1)>" } },
+    { "id": "javascript-url", "expect": "reject", "why": "javascript: scheme", "cell": { "v": "x", "url": "javascript:alert(1)" } },
+    { "id": "javascript-url-mixed-case", "expect": "reject", "why": "scheme match is case-insensitive", "cell": { "v": "x", "url": "JaVaScRiPt:alert(1)" } },
+    { "id": "javascript-url-leading-space", "expect": "reject", "why": "browsers strip leading whitespace before the scheme", "cell": { "v": "x", "url": " javascript:alert(1)" } },
+    { "id": "javascript-url-tab", "expect": "reject", "why": "browsers drop tabs inside the scheme", "cell": { "v": "x", "url": "java\tscript:alert(1)" } },
+    { "id": "data-url", "expect": "reject", "why": "data: scheme", "cell": { "v": "x", "url": "data:text/html,<script>alert(1)</script>" } },
+    { "id": "vbscript-url", "expect": "reject", "why": "any non-http scheme", "cell": { "v": "x", "url": "vbscript:msgbox(1)" } },
+    { "id": "protocol-relative-url", "expect": "reject", "why": "//host is another origin without a scheme", "cell": { "v": "x", "url": "//evil.example/x" } },
+    { "id": "backslash-host-url", "expect": "reject", "why": "browsers read /\\host like //host", "cell": { "v": "x", "url": "/\\evil.example/x" } },
+    { "id": "relative-url", "expect": "accept", "why": "relative path", "cell": { "v": "x", "url": "/accounts/12?tab=pocs" } },
+    { "id": "relative-url-with-colon-in-query", "expect": "accept", "why": "a colon after the first / ? # is not a scheme", "cell": { "v": "x", "url": "/x?next=a:b" } },
+    { "id": "https-url", "expect": "accept", "why": "https", "cell": { "v": "x", "url": "https://example.com/a?b=c" } }
+  ],
+  "bad_cls": [
+    { "id": "cls-quote", "cls": "num\"", "expect": "reject" },
+    { "id": "cls-lt", "cls": "<b>", "expect": "reject" },
+    { "id": "cls-handler", "cls": "a\" onclick=\"alert(1)", "expect": "reject" },
+    { "id": "cls-ok", "cls": "num wrap", "expect": "accept" }
+  ]
+}

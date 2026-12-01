@@ -1,0 +1,119 @@
+{
+  "vector": "compare",
+  "cases": [
+    {
+      "id": "9-lt-10",
+      "covers": "behaviour.numeric-order",
+      "input": {
+        "a": "9",
+        "b": "10",
+        "dir": 1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": -1,
+      "note": "numbers compare as numbers: 9 < 10, not '10' < '9'"
+    },
+    {
+      "id": "10-lt-100",
+      "covers": "behaviour.numeric-order",
+      "input": {
+        "a": "10",
+        "b": "100",
+        "dir": 1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": -1
+    },
+    {
+      "id": "9-lt-10-desc",
+      "covers": "switch.sort",
+      "input": {
+        "a": "9",
+        "b": "10",
+        "dir": -1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": 1,
+      "note": "descending flips a real difference"
+    },
+    {
+      "id": "text-alpha",
+      "covers": "switch.sort",
+      "input": {
+        "a": "apple",
+        "b": "banana",
+        "dir": 1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": -1
+    },
+    {
+      "id": "text-natural",
+      "covers": "switch.sort",
+      "input": {
+        "a": "item2",
+        "b": "item10",
+        "dir": 1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": -1,
+      "note": "text compares with numeric collation"
+    },
+    {
+      "id": "empty-last-asc",
+      "covers": "behaviour.empty-last",
+      "input": {
+        "a": "",
+        "b": "x",
+        "dir": 1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": 1,
+      "note": "empty sorts last ascending"
+    },
+    {
+      "id": "empty-last-desc",
+      "covers": "behaviour.empty-last",
+      "input": {
+        "a": "",
+        "b": "x",
+        "dir": -1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": 1,
+      "note": "and last descending too"
+    },
+    {
+      "id": "empty-second-desc",
+      "covers": "behaviour.empty-last",
+      "input": {
+        "a": "x",
+        "b": "",
+        "dir": -1,
+        "ai": 0,
+        "bi": 1
+      },
+      "expect": -1
+    },
+    {
+      "id": "tie-page-order",
+      "covers": "switch.sort",
+      "input": {
+        "a": "same",
+        "b": "same",
+        "dir": 1,
+        "ai": 3,
+        "bi": 1
+      },
+      "expect": 1,
+      "note": "equal values keep the page's own order (data-i)"
+    }
+  ]
+}

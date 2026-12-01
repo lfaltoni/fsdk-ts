@@ -1,0 +1,445 @@
+{
+  "vector": "normalize-cell",
+  "cases": [
+    {
+      "id": "count-number",
+      "covers": "switch.sort",
+      "input": {
+        "column": {
+          "key": "n",
+          "label": "N",
+          "type": "count"
+        },
+        "raw": {
+          "v": 7
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": 7,
+        "f": "7",
+        "label": "7"
+      },
+      "note": "numbers stay numbers"
+    },
+    {
+      "id": "count-none",
+      "covers": "behaviour.empty-last",
+      "input": {
+        "column": {
+          "key": "n",
+          "label": "N",
+          "type": "count"
+        },
+        "raw": {
+          "v": null
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "",
+        "f": "",
+        "label": ""
+      },
+      "note": "empty sorts as the empty string, last either way"
+    },
+    {
+      "id": "date-iso-datetime",
+      "covers": "switch.sort",
+      "input": {
+        "column": {
+          "key": "d",
+          "label": "D",
+          "type": "date"
+        },
+        "raw": {
+          "v": "2026-03-04T10:00:00Z"
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "2026-03-04",
+        "f": "2026-03-04T10:00:00Z",
+        "label": "2026-03-04T10:00:00Z"
+      },
+      "note": "ISO dates by their first 10 characters"
+    },
+    {
+      "id": "date-raw",
+      "covers": "switch.sort",
+      "input": {
+        "column": {
+          "key": "d",
+          "label": "D",
+          "type": "date"
+        },
+        "raw": {
+          "v": "Soon"
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "soon",
+        "f": "Soon",
+        "label": "Soon"
+      },
+      "note": "a non-ISO date sorts as lowercased text"
+    },
+    {
+      "id": "text-lower",
+      "covers": "switch.sort",
+      "input": {
+        "column": {
+          "key": "t",
+          "label": "T"
+        },
+        "raw": {
+          "v": "Acme Corp"
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "acme corp",
+        "f": "Acme Corp",
+        "label": "Acme Corp"
+      },
+      "note": "text lowercased"
+    },
+    {
+      "id": "plain-int-value",
+      "covers": "switch.sort",
+      "input": {
+        "column": {
+          "key": "t",
+          "label": "T"
+        },
+        "raw": 5,
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "5",
+        "f": "5",
+        "label": "5"
+      },
+      "note": "a plain value is {v: value}"
+    },
+    {
+      "id": "plain-none",
+      "covers": "behaviour.empty-last",
+      "input": {
+        "column": {
+          "key": "t",
+          "label": "T"
+        },
+        "raw": null,
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "",
+        "f": "",
+        "label": ""
+      }
+    },
+    {
+      "id": "badge-label-sort",
+      "covers": "switch.filters",
+      "input": {
+        "column": {
+          "key": "s",
+          "label": "S",
+          "type": "badge",
+          "filterable": true
+        },
+        "raw": {
+          "kind": "status",
+          "value": "running"
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "running",
+        "f": "running",
+        "label": "Running"
+      },
+      "note": "sort by the badge label, filter by the raw value"
+    },
+    {
+      "id": "badge-unknown-value",
+      "covers": "switch.filters",
+      "input": {
+        "column": {
+          "key": "s",
+          "label": "S",
+          "type": "badge",
+          "filterable": true
+        },
+        "raw": {
+          "kind": "status",
+          "value": "on_hold"
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "on hold",
+        "f": "on_hold",
+        "label": "on hold"
+      },
+      "note": "an unnamed value: underscores become spaces"
+    },
+    {
+      "id": "days-none",
+      "covers": "behaviour.empty-last",
+      "input": {
+        "column": {
+          "key": "d",
+          "label": "D",
+          "type": "days"
+        },
+        "raw": {
+          "n": null,
+          "text": ""
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "",
+        "f": "",
+        "label": ""
+      }
+    },
+    {
+      "id": "days-number",
+      "covers": "behaviour.numeric-order",
+      "input": {
+        "column": {
+          "key": "d",
+          "label": "D",
+          "type": "days"
+        },
+        "raw": {
+          "n": -9,
+          "text": "9 d over"
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": -9,
+        "f": "",
+        "label": ""
+      }
+    },
+    {
+      "id": "fs-dedupe",
+      "covers": "switch.filters",
+      "input": {
+        "column": {
+          "key": "a",
+          "label": "A",
+          "type": "text",
+          "filterable": true
+        },
+        "raw": {
+          "v": "Ann",
+          "fs": [
+            "acme",
+            "acme",
+            "beta",
+            null,
+            ""
+          ]
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "ann",
+        "f": "Ann",
+        "label": "Ann",
+        "fs": [
+          "acme",
+          "beta"
+        ]
+      },
+      "note": "fs: every value the cell filters by, deduped; one value alone is dropped"
+    },
+    {
+      "id": "fs-single-dropped",
+      "covers": "switch.filters",
+      "input": {
+        "column": {
+          "key": "a",
+          "label": "A",
+          "type": "text",
+          "filterable": true
+        },
+        "raw": {
+          "v": "Ann",
+          "fs": [
+            "acme"
+          ]
+        },
+        "badges": {
+          "status": {
+            "planned": {
+              "label": "Planned"
+            },
+            "running": {
+              "label": "Running"
+            },
+            "ended": {
+              "label": "Ended"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sort": "ann",
+        "f": "Ann",
+        "label": "Ann"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "reason": "label is required (the words come from the app).",
+  "guard": "schema:/$defs/column/required",
+  "error_contains": "/columns/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name"
+      }
+    ]
+  }
+}

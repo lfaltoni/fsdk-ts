@@ -1,0 +1,1134 @@
+{
+  "vector": "url-state",
+  "cases": [
+    {
+      "id": "parse-sort-desc",
+      "covers": "switch.sort",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?sort=-joined",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": {
+          "key": "joined",
+          "dir": "desc"
+        },
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      }
+    },
+    {
+      "id": "parse-sort-asc",
+      "covers": "switch.sort",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?sort=name",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": {
+          "key": "name",
+          "dir": "asc"
+        },
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      }
+    },
+    {
+      "id": "parse-stale-sort-ignored",
+      "covers": "behaviour.stale-link",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?sort=removed_column",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "a sort key that is no column (a stale link) is ignored"
+    },
+    {
+      "id": "parse-unsortable-sort-ignored",
+      "covers": "behaviour.stale-link",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?sort=notes",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "a column with sortable=false cannot be sorted by URL either"
+    },
+    {
+      "id": "parse-filter-and-chip",
+      "covers": "switch.filters",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?status=open&owner=ann&name=zzz",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {
+          "status": "open",
+          "owner": "ann"
+        },
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "only filterable columns read a filter; name is not filterable"
+    },
+    {
+      "id": "parse-cols",
+      "covers": "switch.columns",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?cols=notes,-status",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "notes,-status",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      }
+    },
+    {
+      "id": "parse-order",
+      "covers": "switch.reorder_cols",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?order=owner,name",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "owner,name",
+        "group": "",
+        "page": 1,
+        "size": 25
+      }
+    },
+    {
+      "id": "parse-page-size",
+      "covers": "switch.paging",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?page=3&size=50",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 3,
+        "size": 50
+      }
+    },
+    {
+      "id": "parse-all-params",
+      "covers": "switch.url_state",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?q=acme+corp&sort=-joined&flag=overdue&cols=-owner&order=name,joined&group=status&page=2&size=50&status=open",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "acme corp",
+        "sort": {
+          "key": "joined",
+          "dir": "desc"
+        },
+        "filters": {
+          "status": "open"
+        },
+        "flag": "overdue",
+        "cols": "-owner",
+        "order": "name,joined",
+        "group": "status",
+        "page": 2,
+        "size": 50
+      }
+    },
+    {
+      "id": "parse-prefixed-table",
+      "covers": "behaviour.two-tables",
+      "input": {
+        "op": "parse",
+        "prefix": "b.",
+        "search": "?sort=name&b.sort=-owner&b.q=x&b.status=open",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "x",
+        "sort": {
+          "key": "owner",
+          "dir": "desc"
+        },
+        "filters": {
+          "status": "open"
+        },
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "only this table's own params; the page's other table and foreign params are not read"
+    },
+    {
+      "id": "parse-size-not-listed-ignored",
+      "covers": "exposure.page-bounds",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?size=100000",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "a size that is not listed falls back to the table's page_size"
+    },
+    {
+      "id": "parse-bad-page",
+      "covers": "switch.paging",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?page=abc",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      },
+      "note": "a non-numeric or non-positive page is page 1"
+    },
+    {
+      "id": "parse-page-zero",
+      "covers": "switch.paging",
+      "input": {
+        "op": "parse",
+        "prefix": "",
+        "search": "?page=0",
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25,
+        "page_sizes": [
+          25,
+          50,
+          100
+        ]
+      },
+      "expect": {
+        "q": "",
+        "sort": null,
+        "filters": {},
+        "flag": "",
+        "cols": "",
+        "order": "",
+        "group": "",
+        "page": 1,
+        "size": 25
+      }
+    },
+    {
+      "id": "write-replaces-own",
+      "covers": "switch.url_state",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?sort=name&q=old",
+        "state": {
+          "q": "new",
+          "sort": {
+            "key": "joined",
+            "dir": "desc"
+          },
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?q=new&sort=-joined"
+      },
+      "note": "own params are removed, then written in grammar order"
+    },
+    {
+      "id": "write-keeps-foreign",
+      "covers": "behaviour.foreign-params",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?utm=1&sort=name",
+        "state": {
+          "q": "",
+          "sort": null,
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?utm=1"
+      },
+      "note": "clearing the sort leaves the foreign param untouched"
+    },
+    {
+      "id": "write-keeps-repeated-foreign",
+      "covers": "behaviour.foreign-params",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?tag=a&tag=b&sort=name",
+        "state": {
+          "q": "",
+          "sort": {
+            "key": "joined",
+            "dir": "desc"
+          },
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?tag=a&tag=b&sort=-joined"
+      },
+      "note": "repeated foreign params stay repeated and in order"
+    },
+    {
+      "id": "write-other-table-untouched",
+      "covers": "behaviour.two-tables",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?b.sort=-owner&sort=name",
+        "state": {
+          "q": "",
+          "sort": {
+            "key": "joined",
+            "dir": "desc"
+          },
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?b.sort=-owner&sort=-joined"
+      }
+    },
+    {
+      "id": "write-prefixed",
+      "covers": "behaviour.two-tables",
+      "input": {
+        "op": "write",
+        "prefix": "b.",
+        "search": "?sort=name&b.sort=-owner",
+        "state": {
+          "q": "x",
+          "sort": {
+            "key": "name",
+            "dir": "asc"
+          },
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?sort=name&b.q=x&b.sort=name"
+      }
+    },
+    {
+      "id": "write-sort-drops-page",
+      "covers": "switch.sort",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?page=3&sort=name",
+        "state": {
+          "q": "",
+          "sort": {
+            "key": "joined",
+            "dir": "desc"
+          },
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?sort=-joined"
+      },
+      "note": "a new sort starts on page 1 (page 1 is not written)"
+    },
+    {
+      "id": "write-defaults-omitted",
+      "covers": "switch.paging",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?utm=1&page=2&size=50",
+        "state": {
+          "q": "",
+          "sort": null,
+          "filters": {},
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?utm=1"
+      },
+      "note": "page 1 and the default size are not written"
+    },
+    {
+      "id": "write-filters-last",
+      "covers": "switch.filters",
+      "input": {
+        "op": "write",
+        "prefix": "",
+        "search": "?q=x",
+        "state": {
+          "q": "x",
+          "sort": null,
+          "filters": {
+            "owner": "ann",
+            "status": "open"
+          },
+          "flag": "",
+          "cols": "",
+          "order": "",
+          "group": "",
+          "page": 1,
+          "size": 25
+        },
+        "columns": [
+          {
+            "key": "name",
+            "sortable": true
+          },
+          {
+            "key": "joined",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "sortable": true,
+            "filterable": true,
+            "chips": true
+          },
+          {
+            "key": "owner",
+            "sortable": true,
+            "filterable": true
+          },
+          {
+            "key": "notes",
+            "sortable": false
+          }
+        ],
+        "page_size": 25
+      },
+      "expect": {
+        "search": "?q=x&status=open&owner=ann"
+      },
+      "note": "filters follow the grammar params, in column order"
+    },
+    {
+      "id": "view-query-is-own-params-only",
+      "covers": "switch.views",
+      "input": {
+        "op": "own_query",
+        "prefix": "",
+        "search": "?q=a&b.q=z&utm=1"
+      },
+      "expect": {
+        "query": "q=a&utm=1"
+      },
+      "note": "a saved view keeps the page's unprefixed params; another table's prefixed params are not part of it"
+    },
+    {
+      "id": "view-query-prefixed",
+      "covers": "switch.views",
+      "input": {
+        "op": "own_query",
+        "prefix": "b.",
+        "search": "?q=a&b.q=z&b.sort=-owner"
+      },
+      "expect": {
+        "query": "b.q=z&b.sort=-owner"
+      }
+    }
+  ]
+}

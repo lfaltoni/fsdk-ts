@@ -1,0 +1,121 @@
+{
+  "vector": "csv-cell",
+  "cases": [
+    {
+      "id": "equals",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "=SUM(A1:A2)"
+      },
+      "expect": "'=SUM(A1:A2)",
+      "note": "formula start gets a leading apostrophe"
+    },
+    {
+      "id": "plus",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "+1"
+      },
+      "expect": "'+1"
+    },
+    {
+      "id": "minus-text",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "-abc"
+      },
+      "expect": "'-abc"
+    },
+    {
+      "id": "at",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "@cmd"
+      },
+      "expect": "'@cmd"
+    },
+    {
+      "id": "tab-then-formula",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "\t=1"
+      },
+      "expect": "'=1",
+      "note": "whitespace is collapsed and trimmed first, so a leading tab never survives; the formula under it is still guarded"
+    },
+    {
+      "id": "cr-then-formula",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "\r=1"
+      },
+      "expect": "'=1"
+    },
+    {
+      "id": "formula-with-comma",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "=1,2"
+      },
+      "expect": "\"'=1,2\"",
+      "note": "guarded, then quoted"
+    },
+    {
+      "id": "negative-number",
+      "covers": "switch.csv",
+      "input": {
+        "text": "-5"
+      },
+      "expect": "-5",
+      "note": "a plain negative number is a number, not a formula"
+    },
+    {
+      "id": "negative-decimal",
+      "covers": "switch.csv",
+      "input": {
+        "text": "-5.25"
+      },
+      "expect": "-5.25"
+    },
+    {
+      "id": "minus-alone",
+      "covers": "esc.csv-formula",
+      "input": {
+        "text": "-"
+      },
+      "expect": "'-"
+    },
+    {
+      "id": "comma",
+      "covers": "switch.csv",
+      "input": {
+        "text": "1,5"
+      },
+      "expect": "\"1,5\""
+    },
+    {
+      "id": "quote",
+      "covers": "switch.csv",
+      "input": {
+        "text": "say \"hi\""
+      },
+      "expect": "\"say \"\"hi\"\"\""
+    },
+    {
+      "id": "whitespace-collapsed",
+      "covers": "switch.csv",
+      "input": {
+        "text": "  spaced   out "
+      },
+      "expect": "spaced out"
+    },
+    {
+      "id": "empty",
+      "covers": "switch.csv",
+      "input": {
+        "text": ""
+      },
+      "expect": ""
+    }
+  ]
+}

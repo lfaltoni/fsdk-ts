@@ -1,0 +1,25 @@
+{
+  "reason": "page_size must be one of page_sizes, or a ?size= could never select it.",
+  "guard": "semantic:page-size-listed",
+  "error_contains": "/page_size",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "page_size": 30,
+    "page_sizes": [
+      25,
+      50
+    ]
+  }
+}

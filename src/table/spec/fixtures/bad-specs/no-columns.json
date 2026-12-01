@@ -1,0 +1,8 @@
+{
+  "reason": "A table has at least one column.",
+  "guard": "schema:/properties/columns/minItems",
+  "error_contains": "/columns",
+  "spec": {
+    "columns": []
+  }
+}

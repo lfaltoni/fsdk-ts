@@ -1,0 +1,24 @@
+{
+  "reason": "A saved view is a URL state; views with url_state off is contradictory.",
+  "guard": "schema:/allOf/3",
+  "error_contains": "/features/url_state",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "features": {
+      "views": true,
+      "url_state": false
+    }
+  }
+}

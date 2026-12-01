@@ -1,0 +1,24 @@
+{
+  "reason": "Column key 'dir' is a URL grammar parameter (q sort dir flag cols order group page size csv): a filter on it would collide.",
+  "guard": "schema:/$defs/column/properties/key/not",
+  "error_contains": "/columns/",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "dir",
+        "label": "dir"
+      }
+    ]
+  }
+}

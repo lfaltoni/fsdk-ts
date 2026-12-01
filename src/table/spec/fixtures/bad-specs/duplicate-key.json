@@ -1,0 +1,24 @@
+{
+  "reason": "Two columns share a key: the key is the cell key and the URL filter param, so the second would shadow the first.",
+  "guard": "semantic:duplicate-key",
+  "error_contains": "duplicate column key",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "name",
+        "label": "Name again"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "reason": "reorder_rows emits ids, so row_key is required.",
+  "guard": "schema:/allOf/0",
+  "error_contains": "row_key",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "features": {
+      "reorder_rows": true
+    }
+  }
+}

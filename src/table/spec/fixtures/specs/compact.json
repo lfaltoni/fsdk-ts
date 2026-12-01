@@ -1,0 +1,21 @@
+{
+  "id": "",
+  "variant": "compact",
+  "features": {
+    "preset": "compact",
+    "sort": true
+  },
+  "columns": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "link"
+    },
+    {
+      "key": "due",
+      "label": "Due",
+      "type": "date",
+      "first_dir": "desc"
+    }
+  ]
+}

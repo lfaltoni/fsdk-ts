@@ -1,0 +1,53 @@
+{
+  "vector": "like-escape",
+  "cases": [
+    {
+      "id": "percent",
+      "covers": "esc.like",
+      "input": {
+        "term": "50%",
+        "escape": "\\"
+      },
+      "expect": "50\\%",
+      "note": "% is a literal, not a wildcard"
+    },
+    {
+      "id": "underscore",
+      "covers": "esc.like",
+      "input": {
+        "term": "a_b",
+        "escape": "\\"
+      },
+      "expect": "a\\_b",
+      "note": "_ is a literal, not one-character"
+    },
+    {
+      "id": "backslash",
+      "covers": "esc.like",
+      "input": {
+        "term": "a\\b",
+        "escape": "\\"
+      },
+      "expect": "a\\\\b",
+      "note": "the escape character escapes itself"
+    },
+    {
+      "id": "mixed",
+      "covers": "esc.like",
+      "input": {
+        "term": "100%_\\",
+        "escape": "\\"
+      },
+      "expect": "100\\%\\_\\\\"
+    },
+    {
+      "id": "plain",
+      "covers": "switch.search",
+      "input": {
+        "term": "acme",
+        "escape": "\\"
+      },
+      "expect": "acme"
+    }
+  ]
+}

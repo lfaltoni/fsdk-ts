@@ -1,0 +1,198 @@
+{
+  "vector": "sort-whitelist",
+  "cases": [
+    {
+      "id": "valid-asc",
+      "covers": "switch.sort",
+      "input": {
+        "param": "name",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "name",
+        "dir": "asc"
+      }
+    },
+    {
+      "id": "valid-desc",
+      "covers": "switch.sort",
+      "input": {
+        "param": "-name",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "name",
+        "dir": "desc"
+      }
+    },
+    {
+      "id": "unknown-key",
+      "covers": "behaviour.injected-sort",
+      "input": {
+        "param": "nope",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      },
+      "note": "unknown: default key AND direction, never an error"
+    },
+    {
+      "id": "unknown-key-desc-prefix",
+      "covers": "behaviour.injected-sort",
+      "input": {
+        "param": "-nope",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      },
+      "note": "the '-' of an unknown key does not choose the direction"
+    },
+    {
+      "id": "injected-order-by",
+      "covers": "behaviour.injected-sort",
+      "input": {
+        "param": "name; DROP TABLE users",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      },
+      "note": "the value is only ever a dictionary key"
+    },
+    {
+      "id": "injected-direction-word",
+      "covers": "behaviour.injected-sort",
+      "input": {
+        "param": "name desc",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      }
+    },
+    {
+      "id": "empty",
+      "covers": "switch.sort",
+      "input": {
+        "param": "",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      }
+    },
+    {
+      "id": "only-dash",
+      "covers": "behaviour.injected-sort",
+      "input": {
+        "param": "-",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      }
+    },
+    {
+      "id": "wrong-case",
+      "covers": "behaviour.injected-sort",
+      "input": {
+        "param": "NAME",
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      }
+    },
+    {
+      "id": "missing",
+      "covers": "switch.sort",
+      "input": {
+        "param": null,
+        "whitelist": [
+          "name",
+          "joined"
+        ],
+        "default": {
+          "key": "joined",
+          "dir": "desc"
+        }
+      },
+      "expect": {
+        "key": "joined",
+        "dir": "desc"
+      }
+    }
+  ]
+}

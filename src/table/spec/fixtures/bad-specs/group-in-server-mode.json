@@ -1,0 +1,33 @@
+{
+  "reason": "v1 has no server-side group-by.",
+  "guard": "schema:/allOf/2",
+  "error_contains": "/features/group",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      },
+      {
+        "key": "g",
+        "label": "G",
+        "groupable": true
+      }
+    ],
+    "mode": "server",
+    "default_sort": {
+      "key": "name",
+      "dir": "asc"
+    },
+    "features": {
+      "group": true
+    }
+  }
+}

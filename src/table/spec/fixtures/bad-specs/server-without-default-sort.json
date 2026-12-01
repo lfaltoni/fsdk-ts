@@ -1,0 +1,21 @@
+{
+  "reason": "Server mode needs default_sort: an unknown sort falls back to it.",
+  "guard": "schema:/allOf/1",
+  "error_contains": "default_sort",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "mode": "server"
+  }
+}

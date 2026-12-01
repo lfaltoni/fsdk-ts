@@ -1,0 +1,21 @@
+{
+  "reason": "client_row_cap is at least 1.",
+  "guard": "schema:/properties/client_row_cap/minimum",
+  "error_contains": "/client_row_cap",
+  "spec": {
+    "columns": [
+      {
+        "key": "name",
+        "label": "Name",
+        "type": "link"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "type": "badge",
+        "filterable": true
+      }
+    ],
+    "client_row_cap": -5
+  }
+}
