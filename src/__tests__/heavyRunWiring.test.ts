@@ -83,6 +83,10 @@ function pushThroughRealHook(pkgJson: string) {
   copyFileSync(join(ROOT, '.githooks/pre-push'), join(work, '.githooks/pre-push'));
   chmodSync(join(work, '.githooks/pre-push'), 0o755);
   copyFileSync(WRAPPER, join(work, 'tools/heavy.sh'));
+  // The hook runs the public denylist (and its tests) before test:ci, so the temp repo carries them too.
+  mkdirSync(join(work, 'tools/tests'));
+  copyFileSync(join(ROOT, 'tools/public_denylist.py'), join(work, 'tools/public_denylist.py'));
+  copyFileSync(join(ROOT, 'tools/tests/test_public_denylist.py'), join(work, 'tools/tests/test_public_denylist.py'));
   writeFileSync(join(work, 'package.json'), pkgJson);
   writeFileSync(join(bin, 'heavy-run'), `#!/usr/bin/env bash\necho "$@" >> ${dir}/calls\n`);
   writeFileSync(join(bin, 'vitest'), `#!/usr/bin/env bash\necho "$@" >> ${dir}/direct\n`);
