@@ -91,6 +91,11 @@ describe('datatable.css', () => {
     expect(css).toMatch(/\.dt \.is-hidden\s*\{\s*display:\s*none/);
     expect(css).toMatch(/@media \(max-width: 700px\)\s*\{\s*\.dt \.hide-sm\s*\{\s*display:\s*none/);
   });
+  it('a wrapped group label starts at the left like its rows (.dt-fold is a <button>: browsers centre it by default)', () => {
+    const rule = css.match(/\.dt-fold\s*\{([^}]*)\}/);
+    expect(rule, '.dt-fold rule').not.toBeNull();
+    expect(rule![1]).toMatch(/text-align:\s*start/);
+  });
   it('reads only --dt-* custom properties outside the token block (tokens are defined once, with fallbacks)', () => {
     const afterTokens = css.slice(css.indexOf('/* END TOKENS */'));
     expect(css).toContain('/* END TOKENS */');

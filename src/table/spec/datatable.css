@@ -67,7 +67,7 @@
 .dt-table .dt-w-md { width: var(--dt-w-col-md); } .dt-table .dt-w-lg { width: var(--dt-w-col-lg); }
 .dt-table td[data-k] > .badge + .badge, .dt-table td[data-k] > .dt-text + .badge { margin-left: var(--dt-s-1); }
 .dt-group-head th { padding: var(--dt-s-4) var(--dt-s-2) var(--dt-s-1); border-bottom: var(--dt-bw-hair) solid var(--dt-c-line); white-space: normal; }
-.dt-fold { display: inline-flex; align-items: center; gap: var(--dt-s-1); border: 0; background: none; padding: 0; cursor: pointer;
+.dt-fold { display: inline-flex; align-items: center; gap: var(--dt-s-1); border: 0; background: none; padding: 0; cursor: pointer; text-align: start;
            font: inherit; font-family: var(--dt-f-display); color: var(--dt-c-text); }
 .dt-fold > .fold-mark { color: var(--dt-c-muted); transition: transform .12s; transform: rotate(90deg); }
 .dt-group.is-folded .fold-mark { transform: none; }
